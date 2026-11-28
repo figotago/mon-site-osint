@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="fr" style="--columns-count: 3;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f6">
+<title>OSINT &amp; CSINT Workspace</title>
+<script>try{var d=JSON.parse(localStorage.getItem('osint-dashboard-v23')||'null'),t=d&&d.theme,r=document.documentElement;if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t;if(d&&d.columns)r.style.setProperty('--columns-count',d.columns)}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>
+:root{--bg:#f4f5f6;--surface:#fff;--surface-2:#eff1f3;--border:#dcdfe3;--text:#1c1f23;--muted:#5b636c;--accent:#3b5b7e;--accent-soft:#e4eaf1;--on-accent:#fff;--danger:#b4363f;--star:#b7791f;--r:8px;--columns-count:3}
+[data-theme=dark]{--bg:#121416;--surface:#1a1d20;--surface-2:#23272b;--border:#30353a;--text:#e6e8ea;--muted:#9aa1a9;--accent:#8fb0d3;--accent-soft:#242d37;--on-accent:#0f1317;--danger:#e57f86;--star:#e0b050}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500;text-decoration:none;color:var(--text)}
+.btn:hover{background:var(--surface-2)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent);filter:brightness(1.08)}
+.btn-danger{color:var(--danger)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.field{width:100%;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);outline:0}
+.field:focus{border-color:var(--accent)}
+.field option{background:var(--surface);color:var(--text)}
+
+/* Barre latérale */
+.side{width:280px;flex:none;display:flex;flex-direction:column;gap:12px;padding:16px;height:100dvh;overflow:hidden;border-radius:0;border-width:0 1px 0 0}
+.sidebar-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sidebar-title{font-weight:600;white-space:nowrap;overflow:hidden}
+.add-folder-top{width:100%}
+.sidebar-sections{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.sidebar-section-title{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;padding-left:4px}
+.folder-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.folder-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;color:var(--muted);font-weight:500}
+.folder-item:hover{background:var(--surface-2);color:var(--text)}
+.folder-item.active{background:var(--accent-soft);color:var(--text)}
+.folder-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;pointer-events:none}
+.folder-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-right{display:flex;align-items:center;gap:4px}
+.folder-count{font-size:12px;color:var(--muted)}
+.ico{width:18px;height:18px;object-fit:contain}
+.folder-menu-btn,.menu-dots-btn,.star-btn{background:none;border:0;cursor:pointer;color:var(--muted);padding:2px 7px;border-radius:4px;line-height:1.3}
+.folder-menu-btn:hover,.menu-dots-btn:hover,.star-btn:hover{background:var(--surface-2);color:var(--text)}
+.star-btn.active{color:var(--star)}
+.sidebar-notes-box{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2)}
+.sidebar-notes-header{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.sidebar-notes-textarea{width:100%;min-height:90px;resize:vertical;background:transparent;border:0;outline:0;font-size:13px}
+.sidebar-notes-textarea::placeholder,.search-input::placeholder{color:var(--muted)}
+.sidebar-social-footer{display:flex;gap:6px;padding-top:12px;border-top:1px solid var(--border)}
+.social-icon-link{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:6px;color:var(--muted)}
+.social-icon-link:hover{color:var(--text);background:var(--surface-2)}
+.social-icon-link svg{width:18px;height:18px;fill:currentColor}
+
+/* Contenu */
+.main-wrapper{flex:1;min-width:0;height:100dvh;overflow-y:auto;padding:24px}
+.container{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{font-size:22px;font-weight:650}
+header p{color:var(--muted)}
+.header-controls{display:flex;gap:8px;flex-wrap:wrap}
+.search-card{display:flex;align-items:center;gap:10px;padding:2px 14px}
+.search-card:focus-within{border-color:var(--accent)}
+.search-input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:10px 0}
+.clear-search-btn{display:none;align-items:center;justify-content:center;width:22px;height:22px;border:0;border-radius:50%;background:var(--surface-2);color:var(--muted);cursor:pointer;font-size:11px}
+.keyboard-shortcut{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.category-card{padding:16px}
+.category-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.category-title h2{font-size:16px;font-weight:600}
+.category-title .field{width:140px}
+.columns-container{display:grid;grid-template-columns:repeat(var(--columns-count),minmax(0,1fr));gap:12px;align-items:start}
+.empty{grid-column:1/-1;color:var(--muted);padding:24px 0;text-align:center}
+.item-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);content-visibility:auto;contain-intrinsic-size:auto 150px}
+.item-card:hover{border-color:var(--accent)}
+.item-top-actions{position:absolute;top:8px;right:8px;display:flex;gap:2px}
+.item-header{display:flex;align-items:flex-start;gap:12px;min-width:0;padding-right:56px}
+.item-icon-wrapper{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:18px;font-weight:600}
+.item-icon-wrapper img{width:24px;height:24px;object-fit:contain}
+.item-info{display:flex;flex-direction:column;min-width:0;flex:1}
+.item-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-url-text{font-size:12px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+a.item-url-text:hover{text-decoration:underline}
+.item-desc{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.item-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+.item-badge{font-size:12px;color:var(--muted);background:var(--surface-2);border-radius:5px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:4px 0 8px}
+.link-btn{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer}
+.link-btn:hover{color:var(--text)}
+
+/* Menus et modales */
+.folder-dropdown-menu,.card-dropdown-menu{position:fixed;z-index:200;min-width:170px;display:none;flex-direction:column;gap:2px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.folder-dropdown-menu.show,.card-dropdown-menu.show{display:flex}
+.dropdown-item{width:100%;text-align:left;padding:8px 12px;border:0;border-radius:5px;background:none;cursor:pointer;font-size:13px}
+.dropdown-item:hover{background:var(--surface-2)}
+.dropdown-item.danger{color:var(--danger)}
+.modal-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}
+.modal-overlay.open{display:flex}
+.modal-card{width:100%;max-width:520px;max-height:90dvh;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:14px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-header h3{font-size:17px;font-weight:600}
+.modal-form-group{display:flex;flex-direction:column;gap:4px}
+.modal-form-group label{font-size:13px;font-weight:500;color:var(--muted)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.legal{max-width:640px}
+.legal h4{margin:14px 0 2px;font-size:14px}
+.legal p{color:var(--muted)}
+.legal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mobile-sidebar-toggle,#nav-backdrop{display:none}
+
+@media (min-width:901px){
+ body.sidebar-minimized .side{width:64px;padding:16px 8px}
+ body.sidebar-minimized .sidebar-header{justify-content:center}
+ body.sidebar-minimized .sidebar-title,body.sidebar-minimized .add-folder-top,body.sidebar-minimized .sidebar-section-title,body.sidebar-minimized .folder-label,body.sidebar-minimized .folder-right,body.sidebar-minimized .sidebar-notes-box,body.sidebar-minimized .sidebar-social-footer{display:none}
+ body.sidebar-minimized .folder-item{justify-content:center}
+ body.sidebar-minimized .folder-left{flex:none}
+}
+@media (max-width:900px){
+ body{display:block}
+ .side{position:fixed;top:0;left:0;bottom:0;z-index:100;width:min(300px,86vw);transform:translateX(-100%);border-width:0 1px 0 0}
+ body.nav-open .side{transform:none}
+ body.nav-open #nav-backdrop{display:block;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45)}
+ .mobile-sidebar-toggle{display:inline-flex;position:fixed;top:12px;left:12px;z-index:80;width:42px;height:42px;padding:0;font-size:18px}
+ body.nav-open .mobile-sidebar-toggle{display:none}
+ .main-wrapper{padding:66px 12px 16px}
+ .columns-container{grid-template-columns:1fr}
+ .category-title .field,.keyboard-shortcut{display:none}
+ .header-controls{width:100%}
+ .header-controls .btn{flex:1;min-height:42px}
+ .modal-overlay{align-items:flex-end;padding:8px}
+ .modal-card{padding:18px}
+ .btn,.dropdown-item,.folder-item{min-height:40px}
+}
+
+
+/* v3 : icônes, design */
+:root{--accent:#3d5fa8;--accent-soft:#e8edf8;--r:10px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07)}
+[data-theme=dark]{--accent:#8fa8e8;--accent-soft:#232b3d;--shadow:0 1px 2px rgba(0,0,0,.45)}
+.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.star-btn.active .i{fill:currentColor}
+.btn{box-shadow:var(--shadow)}
+.btn-primary{box-shadow:none}
+.btn-icon{padding:8px;min-width:36px}
+.btn-sm.btn-icon{padding:4px 8px;min-width:0}
+.btn-sm .i{width:14px;height:14px}
+.panel,.item-card{box-shadow:var(--shadow)}
+.side{box-shadow:none}
+.main-wrapper{padding:28px 32px}
+h1{font-size:24px;letter-spacing:-.01em}
+.search-card{padding:2px 16px;border-radius:12px}
+.search-card>.i{color:var(--muted)}
+.category-card{border-radius:14px;padding:20px}
+.item-card{border-radius:12px;padding:16px}
+.item-card:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(16,24,40,.1)}
+.item-icon-wrapper{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.item-icon-wrapper .i{width:20px;height:20px}
+.item-icon-wrapper img{width:22px;height:22px}
+.item-badge{border-radius:999px;padding:2px 10px}
+.item-actions{display:flex;gap:6px}
+.folder-item{border-radius:8px}
+.folder-item.active{background:var(--accent-soft);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+.folder-icon{display:inline-flex;color:var(--muted)}
+.folder-item.active .folder-icon{color:var(--accent)}
+.folder-menu-btn .i,.menu-dots-btn .i,.star-btn .i{width:16px;height:16px}
+.dropdown-item{display:flex;align-items:center;gap:8px}
+.dropdown-item .i{width:15px;height:15px}
+.category-controls{display:flex;align-items:center;gap:8px}
+.category-title .field{width:auto}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.seg button{display:flex;padding:7px 10px;border:0;background:none;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--accent-soft);color:var(--accent)}
+.columns-container.list{grid-template-columns:1fr;gap:8px}
+.columns-container.list .item-card{flex-direction:row;align-items:center;gap:16px;padding:10px 14px}
+.columns-container.list .item-header{flex:1.2;padding-right:0}
+.columns-container.list .item-desc{flex:2}
+.columns-container.list .item-footer{order:2;border:0;padding:0;gap:12px}
+.columns-container.list .item-top-actions{order:3;position:static}
+#icon-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.icon-opt{display:flex;align-items:center;justify-content:center;height:46px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);cursor:pointer}
+.icon-opt:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:400;display:none;align-items:center;gap:14px;padding:10px 16px;border-radius:10px;background:var(--text);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:13px;max-width:calc(100vw - 24px)}
+#toast.show{display:flex}
+.toast-btn{background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+@media (max-width:900px){
+ .main-wrapper{padding:66px 12px 16px}
+ .category-title{flex-wrap:wrap}
+ .category-title #sort-select{display:block}
+ .category-title #column-select,.seg{display:none}
+ .columns-container.list .item-card{flex-direction:column;align-items:stretch}
+}
+
+/* v4 : mobile + animations */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes menu{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes star{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes toast{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.enter .item-card{animation:rise .38s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--n,0)*35ms)}
+.item-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+@media (hover:hover){.item-card:hover{transform:translateY(-2px)}}
+.btn{transition:background-color .15s,transform .1s,filter .15s}
+.btn:active,.chip:active,.bottom-nav button:active{transform:scale(.96)}
+.folder-item,.chip,.icon-opt,.seg button{transition:background-color .15s,color .15s,border-color .15s}
+.star-btn.pop .i{animation:star .35s ease}
+.folder-dropdown-menu.show,.card-dropdown-menu.show{animation:menu .14s ease-out;transform-origin:top right}
+.modal-overlay.open{animation:fade .18s ease-out}
+.modal-overlay.open .modal-card{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+#toast.show{animation:toast .22s ease-out}
+.header-fade{animation:fade .4s ease-out}
+.theme-anim *,.theme-anim *::before{transition:background-color .25s,color .25s,border-color .25s,fill .25s!important}
+@media (min-width:901px){.side{transition:width .22s ease}}
+.chips,.bottom-nav{display:none}
+html{-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+@media (max-width:900px){
+ .mobile-sidebar-toggle{display:none!important}
+ .main-wrapper{padding:calc(14px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));overscroll-behavior-y:contain}
+ body.nav-open .main-wrapper{overflow:hidden}
+ h1{font-size:20px}
+ header p{font-size:13px}
+ .top-header{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;gap:8px}
+ .header-controls{width:auto;flex:none;flex-wrap:nowrap}
+ .header-controls .btn:first-child,.header-controls #theme-btn{font-size:0;gap:0;padding:8px;min-width:40px}
+ .header-controls .btn:first-child{display:none}
+ .header-controls .btn{min-height:40px;flex:none}
+ .search-card{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;padding:0 14px}
+ .search-input{font-size:16px;padding:12px 0}
+ .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:2px 14px;scrollbar-width:none;scroll-snap-type:x proximity}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex:none;scroll-snap-align:center;padding:8px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+ .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+ .category-card{padding:14px;border-radius:14px}
+ .item-card{padding:14px}
+ .item-header{padding-right:88px}
+ .item-top-actions{top:6px;right:6px;gap:0}
+ .star-btn,.menu-dots-btn{padding:10px}
+ .side{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ body.nav-open .side{box-shadow:0 0 40px rgba(0,0,0,.3)}
+ body.nav-open #nav-backdrop{animation:fade .25s ease-out}
+ .folder-menu-btn{padding:8px 10px}
+ .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}
+ .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:0;border-radius:10px;background:none;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer}
+ .bottom-nav button.on{color:var(--accent)}
+ .bottom-nav .i{width:22px;height:22px}
+ body.nav-open .bottom-nav{display:none}
+ #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ input,select,textarea,.field{font-size:16px}
+ .modal-overlay{padding:0}
+ .modal-card{max-width:none;border-radius:18px 18px 0 0;max-height:92dvh;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+ .modal-card::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 2px;flex:none}
+ .modal-overlay.open .modal-card{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
+ .modal-actions .btn{flex:1;min-height:44px}
+ .dropdown-item{min-height:44px}
+ .legal-links{padding-bottom:8px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1z"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol><symbol id="i-bot" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol></defs></svg>
+<aside class="side panel" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-title">OSINT et outils</div>
+        <button class="btn toggle-btn-sidebar" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Réduire la barre latérale" title="Réduire la barre latérale"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+    </div>
+    <button class="btn add-folder-top" onclick="promptAddFolder()">+ Nouvelle catégorie</button>
+    <div class="sidebar-sections">
+        <div><div class="sidebar-section-title">Navigation</div><ul class="folder-list" id="global-nav-list"></ul></div>
+        <div><div class="sidebar-section-title">Catégories</div><ul class="folder-list" id="folder-list"></ul></div>
+        <div class="sidebar-notes-box">
+            <div class="sidebar-notes-header"><label for="target-notes">Notes rapides</label><button class="btn btn-sm" onclick="clearNotes()">Effacer</button></div>
+            <textarea id="target-notes" class="sidebar-notes-textarea" placeholder="Pseudos, e-mails, IP, faits relevés…" oninput="saveNotes()"></textarea>
+        </div>
+    </div>
+    <div class="sidebar-social-footer">
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="GitHub">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
+            </a>
+            <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="Discord">
+                <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path></svg>
+            </a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="X (Twitter)">
+                <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+            </a>
+            <a href="https://web.telegram.org" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="Telegram">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.693-1.653-1.124-2.678-1.8-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.119.098.152.228.163.33.016.116.033.378.017.585z"></path></svg>
+            </a>
+        </div>
+</aside>
+<div id="nav-backdrop" onclick="toggleSidebar()"></div>
+<button class="btn mobile-sidebar-toggle" onclick="toggleSidebar()" aria-label="Ouvrir le menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+
+<div class="main-wrapper">
+    <div class="container">
+        <div class="top-header">
+            <header>
+                <h1>OSINT &amp; CSINT Workspace</h1>
+                <p>Investigation, réseaux sociaux et centralisation d'indices</p>
+            </header>
+            <div class="header-controls">
+                <button class="btn btn-primary" onclick="openAddModal()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau site</button>
+                <button class="btn" onclick="toggleTheme()" id="theme-btn">Thème</button><button class="btn btn-icon" onclick="exportData()" title="Exporter les données" aria-label="Exporter les données"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></button><button class="btn btn-icon" onclick="$('import-file').click()" title="Importer des données" aria-label="Importer des données"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg></button><input type="file" id="import-file" accept="application/json,.json" hidden onchange="importData(this)">
+            </div>
+        </div>
+        <div class="panel search-card">
+            <svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search-bar" class="search-input" placeholder="Rechercher une ressource, un outil…" aria-label="Rechercher" oninput="handleSearch()">
+            <button id="clear-search" class="clear-search-btn" onclick="clearSearch()" title="Effacer" aria-label="Effacer la recherche"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+            <span class="keyboard-shortcut">Ctrl K</span>
+        </div>
+        <div class="chips" id="chips" aria-label="Catégories"></div>
+        <section class="panel category-card">
+            <div class="category-title">
+                <h2 id="current-folder-title">Tous les éléments</h2>
+                <div class="category-controls"><select id="sort-select" class="field" aria-label="Trier" onchange="setSort(this.value)"><option value="manual">Ordre d'ajout</option><option value="az">Nom (A–Z)</option><option value="fav">Favoris d'abord</option></select><select id="column-select" class="field" aria-label="Nombre de colonnes" onchange="changeColumns(this.value)">
+                    <option value="5">5 colonnes</option><option value="4">4 colonnes</option><option value="3" selected>3 colonnes</option><option value="2">2 colonnes</option><option value="1">1 colonne</option>
+                </select><div class="seg" role="group" aria-label="Affichage"><button data-v="grid" onclick="setView('grid')" aria-label="Grille" title="Grille"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></button><button data-v="list" onclick="setView('list')" aria-label="Liste" title="Liste"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></button></div></div>
+            </div>
+            <div class="columns-container" id="cards-container"></div>
+        </section>
+        <footer class="legal-links">
+            <button class="link-btn" onclick="openLegal('privacy')">Politique de confidentialité</button>
+            <button class="link-btn" onclick="openLegal('terms')">Conditions d'utilisation</button>
+        </footer>
+    </div>
+</div>
+
+<!-- MODALE : AJOUTER / ÉDITER UN LIEN -->
+    <div class="modal-overlay" id="add-modal" onclick="closeModalOnOverlay(event)">
+        <div class="panel modal-card" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3 id="modal-title-text">Modifier la ressource</h3>
+                <button class="btn" style="padding: 4px 10px;" onclick="closeModal()"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+            
+            <input type="hidden" id="editing-link-id" value="">
+
+            <div class="modal-form-group">
+                <label for="new-link-title">Nom de la ressource</label>
+                <input type="text" id="new-link-title" class="field" placeholder="ex: X (Twitter) / LinkedIn">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="new-link-url">Lien / URL</label>
+                <input type="text" id="new-link-url" class="field" placeholder="ex: https://linkedin.com">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="new-link-icon">Icône (URL d'image, facultatif)</label>
+                <input type="text" id="new-link-icon" class="field" placeholder="https://… (sinon l'initiale est utilisée)">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="new-link-desc">Description (optionnelle)</label>
+                <input type="text" id="new-link-desc" class="field" placeholder="Description de l'outil ou profil cible...">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="new-link-folder">Catégorie / Dossier</label>
+                <select id="new-link-folder" class="field"></select>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal()">Annuler</button>
+                <button class="btn btn-primary" onclick="saveLink()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE : CRÉER UN CONTACT -->
+    <div class="modal-overlay" id="contact-modal" onclick="closeContactModalOnOverlay(event)">
+        <div class="panel modal-card" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3>Nouveau contact</h3>
+                <button class="btn" style="padding: 4px 10px;" onclick="closeContactModal()"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+            
+            <div class="modal-form-group">
+                <label for="contact-nom">Nom</label><input type="text" id="contact-nom" autocomplete="off" class="field" placeholder="Nom de famille">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="contact-prenom">Prénom</label><input type="text" id="contact-prenom" autocomplete="off" class="field" placeholder="Prénom">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="contact-telephone">Téléphone</label><input type="text" id="contact-telephone" autocomplete="off" class="field" placeholder="ex: +33600000000">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="contact-travail">Travail / Profession</label><input type="text" id="contact-travail" autocomplete="off" class="field" placeholder="Entreprise ou poste">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="contact-ip">Adresse IP</label><input type="text" id="contact-ip" autocomplete="off" class="field" placeholder="ex: 192.168.1.1">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="contact-adresse">Adresse postale</label><input type="text" id="contact-adresse" autocomplete="off" class="field" placeholder="Rue, numéro...">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="contact-codepostaler">Code postal</label><input type="text" id="contact-codepostaler" autocomplete="off" class="field" placeholder="ex: 75001">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="contact-dae">Date de naissance</label><input type="date" id="contact-dae" autocomplete="off" class="field">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="contact-immatriculation">Immatriculation</label><input type="text" id="contact-immatriculation" autocomplete="off" class="field" placeholder="ex: AB-123-CD">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" onclick="closeContactModal()">Annuler</button>
+                <button class="btn btn-primary" onclick="saveContact()">Ajouter</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="modal-overlay" id="legal-modal" onclick="if(event.target===this)closeLegal()">
+        <div class="panel modal-card legal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+            <div class="modal-header"><h3 id="legal-title"></h3><button class="btn" onclick="closeLegal()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div id="legal-body"></div>
+        </div>
+    </div>
+
+<nav class="bottom-nav" aria-label="Navigation principale">
+        <button data-nav="all" onclick="selectFolder('all')"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span>Tous</span></button>
+        <button data-nav="fav" onclick="selectFolder('fav')"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span>Favoris</span></button>
+        <button onclick="toggleSidebar()"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><span>Catégories</span></button>
+        <button onclick="openAddModal()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Ajouter</span></button>
+    </nav>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-overlay" id="icon-modal" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="panel modal-card" role="dialog" aria-modal="true" aria-label="Choisir une icône">
+            <div class="modal-header"><h3>Choisir une icône</h3><button class="btn" onclick="$('icon-modal').classList.remove('open')" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div id="icon-grid"></div>
+        </div>
+    </div>
+    <script id="embedded-data">
+        window.INITIAL_FOLDERS = [
+          {
+                    "name": "Outils et utilitaires",
+                    "icon": "wrench"
+          },
+          {
+                    "name": "IA & Outils",
+                    "icon": "bot"
+          },
+          {
+                    "name": "OSINT",
+                    "icon": "eye"
+          },
+          {
+                    "name": "Réseaux & IP",
+                    "icon": "globe"
+          }
+];
+        window.INITIAL_LINKS = [
+          {
+                    "id": 100,
+                    "title": "Carnet d'adresses Cible",
+                    "url": "#",
+                    "domain": "utilitaire.local",
+                    "description": "Gestionnaire et carnet d'adresses centralisé pour profils cibles.",
+                    "category": "Outils et utilitaires",
+                    "favorite": true,
+                    "customIcon": "book",
+                    "isContactTool": true
+          },
+          {
+                    "id": 16,
+                    "title": "Epieos",
+                    "url": "https://epieos.com",
+                    "domain": "epieos.com",
+                    "description": "Recherche et investigation par adresse email ou nom d'utilisateur.",
+                    "category": "OSINT",
+                    "favorite": true,
+                    "customIcon": ""
+          },
+          {
+                    "id": 2,
+                    "title": "WhatsMyName.me",
+                    "url": "https://whatsmyname.me",
+                    "domain": "whatsmyname.me",
+                    "description": "Vérification de pseudos.",
+                    "category": "OSINT",
+                    "favorite": true,
+                    "customIcon": ""
+          },
+          {
+                    "id": 3,
+                    "title": "WhatsMyName Web",
+                    "url": "https://whatsmyname.app",
+                    "domain": "whatsmyname.app",
+                    "description": "Version web de WhatsMyName.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 4,
+                    "title": "OSINT Framework",
+                    "url": "https://osintframework.com",
+                    "domain": "osintframework.com",
+                    "description": "Arborescence interactive de ressources d'investigation.",
+                    "category": "OSINT",
+                    "favorite": true,
+                    "customIcon": ""
+          },
+          {
+                    "id": 5,
+                    "title": "Shodan IP",
+                    "url": "https://shodan.io",
+                    "domain": "shodan.io",
+                    "description": "Moteur de recherche pour appareils connectés.",
+                    "category": "Réseaux & IP",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 6,
+                    "title": "GitHub Tout-osint",
+                    "url": "https://github.com",
+                    "domain": "github.com",
+                    "description": "Dépôts et outils OSINT sur GitHub.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 8,
+                    "title": "Outils OSINT",
+                    "url": "https://osintfr.com",
+                    "domain": "osintfr.com",
+                    "description": "Ressources et outils d'investigation francophones.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 9,
+                    "title": "OathNet Intelligence",
+                    "url": "https://oathnet.org",
+                    "domain": "oathnet.org",
+                    "description": "Plateforme de renseignement et OSINT.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 10,
+                    "title": "SeekNow Platform",
+                    "url": "https://see-know.ru",
+                    "domain": "see-know.ru",
+                    "description": "Recherche et indexation d'indices.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 11,
+                    "title": "Kerbes OSINT",
+                    "url": "https://kerbes.org",
+                    "domain": "kerbes.org",
+                    "description": "Outils et liens d'investigation.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 12,
+                    "title": "BrixHub",
+                    "url": "https://brixhub.to",
+                    "domain": "brixhub.to",
+                    "description": "Plateforme de ressources et liens utiles.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 13,
+                    "title": "Stryxx",
+                    "url": "https://stryxx.net",
+                    "domain": "stryxx.net",
+                    "description": "Outil de recherche et d'investigation.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 14,
+                    "title": "Localiser IP",
+                    "url": "https://trouver-ip.com",
+                    "domain": "trouver-ip.com",
+                    "description": "Outil de géolocalisation d'adresses IP.",
+                    "category": "Réseaux & IP",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 15,
+                    "title": "Marine Data",
+                    "url": "https://github.io",
+                    "domain": "github.io",
+                    "description": "Données maritimes et traçage.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1788716527499,
+                    "title": "Venice AI Uncensored",
+                    "url": "https://venice.ai/chat/",
+                    "domain": "venice.ai",
+                    "description": "Une IA sans censure",
+                    "category": "IA & Outils",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791120938676,
+                    "title": "Astral Searcher",
+                    "url": "https://astralsearcher.org",
+                    "domain": "astralsearcher.org",
+                    "description": "osent recherche simplifié",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791120980122,
+                    "title": "CSINT tool",
+                    "url": "https://www.csint.tools",
+                    "domain": "www.csint.tools",
+                    "description": "Intelligence plateforme",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791121227515,
+                    "title": "Intelligence X",
+                    "url": "https://intelx.io",
+                    "domain": "intelx.io",
+                    "description": "Osint recherche nom prénom et autres",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          }
+];
+        window.TARGET_NOTES_DATA = "";
+                </script>
+<script>
+const STORAGE_KEY = 'osint-dashboard-v23';
+        let folders = window.INITIAL_FOLDERS;
+        let linksData = window.INITIAL_LINKS;
+        let activeFolder = 'all';
+        let searchQuery = '';
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    folders,
+                    linksData,
+                    notes: window.TARGET_NOTES_DATA || '',
+                    theme: document.documentElement.getAttribute('data-theme') || 'dark',
+                    sidebarMinimized: document.body.classList.contains('sidebar-minimized'),
+                    columns: getComputedStyle(document.documentElement).getPropertyValue('--columns-count').trim()
+                }));
+            } catch (e) { console.warn('Impossible de sauvegarder les données locales.', e); }
+        }
+
+
+
+        
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.menu-dots-btn') && !e.target.closest('.folder-dropdown-menu') && !e.target.closest('.card-dropdown-menu')) {
+                closeAllMenus();
+            }
+        });
+
+        function changeColumns(count) {
+            document.documentElement.style.setProperty('--columns-count', count);
+            saveState();
+        }
+
+
+
+
+
+        function clearNotes() {
+            if (confirm("Voulez-vous effacer toutes les notes de la cible ?")) {
+                document.getElementById('target-notes').value = '';
+                window.TARGET_NOTES_DATA = '';
+                saveState();
+            }
+        }
+
+        function openAddModal() {
+            if (folders.length === 0) {
+                alert("Veuillez d'abord créer au moins une catégorie dans la barre latérale.");
+                return;
+            }
+
+            document.getElementById('editing-link-id').value = '';
+            document.getElementById('modal-title-text').innerText = "Ajouter un site";
+            document.getElementById('new-link-title').value = '';
+            document.getElementById('new-link-url').value = '';
+            document.getElementById('new-link-icon').value = '';
+            document.getElementById('new-link-desc').value = '';
+            
+            updateCategorySelectOptions();
+            document.getElementById('add-modal').classList.add('open');
+        }
+
+        function openEditModal(id) {
+            closeAllMenus();
+            const item = linksData.find(l => l.id === id);
+            if (!item) return;
+
+            document.getElementById('editing-link-id').value = item.id;
+            document.getElementById('modal-title-text').innerText = "Modifier la ressource";
+            document.getElementById('new-link-title').value = item.title;
+            document.getElementById('new-link-url').value = item.url;
+            document.getElementById('new-link-icon').value = item.customIcon || '';
+            document.getElementById('new-link-desc').value = item.description || '';
+            
+            updateCategorySelectOptions(item.category);
+            document.getElementById('add-modal').classList.add('open');
+        }
+
+        function updateCategorySelectOptions(selectedCat = '') {
+            const selectFolderElem = document.getElementById('new-link-folder');
+            selectFolderElem.innerHTML = '';
+            folders.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.name;
+                opt.innerText = f.name;
+                selectFolderElem.appendChild(opt);
+            });
+            if (selectedCat && folders.some(f => f.name === selectedCat)) {
+                selectFolderElem.value = selectedCat;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('add-modal').classList.remove('open');
+        }
+
+        function closeModalOnOverlay(e) {
+            if (e.target.id === 'add-modal') closeModal();
+        }
+
+
+
+        function openContactModal() {
+            document.getElementById('contact-nom').value = '';
+            document.getElementById('contact-prenom').value = '';
+            document.getElementById('contact-telephone').value = '';
+            document.getElementById('contact-travail').value = '';
+            document.getElementById('contact-ip').value = '';
+            document.getElementById('contact-adresse').value = '';
+            document.getElementById('contact-codepostaler').value = '';
+            document.getElementById('contact-dae').value = '';
+            document.getElementById('contact-immatriculation').value = '';
+            document.getElementById('contact-modal').classList.add('open');
+        }
+
+        function closeContactModal() {
+            document.getElementById('contact-modal').classList.remove('open');
+        }
+
+        function closeContactModalOnOverlay(e) {
+            if (e.target.id === 'contact-modal') closeContactModal();
+        }
+
+        function saveContact() {
+            const nom = document.getElementById('contact-nom').value.trim();
+            const prenom = document.getElementById('contact-prenom').value.trim();
+            const tel = document.getElementById('contact-telephone').value.trim();
+            const travail = document.getElementById('contact-travail').value.trim();
+            const ip = document.getElementById('contact-ip').value.trim();
+            const adresse = document.getElementById('contact-adresse').value.trim();
+            const cp = document.getElementById('contact-codepostaler').value.trim();
+            const dae = document.getElementById('contact-dae').value.trim();
+            const immat = document.getElementById('contact-immatriculation').value.trim();
+
+            if (!nom && !prenom) {
+                alert("Veuillez renseigner au moins un nom ou un prénom.");
+                return;
+            }
+
+            const fullName = `${prenom} ${nom}`.trim();
+            let descParts = [];
+            if (tel) descParts.push(`Tél: ${tel}`);
+            if (travail) descParts.push(`Travail: ${travail}`);
+            if (ip) descParts.push(`IP: ${ip}`);
+            if (adresse || cp) descParts.push(`Adresse : ${[adresse, cp].filter(Boolean).join(', ')}`);
+            if (dae) descParts.push(`Né(e) le : ${dae.split('-').reverse().join('/')}`);
+            if (immat) descParts.push(`Immat: ${immat}`);
+
+            let targetCategory = folders.some(f => f.name === activeFolder) ? activeFolder : (folders[0] ? folders[0].name : "Outils et utilitaires");
+
+            linksData.push({
+                id: Date.now(),
+                title: fullName,
+                url: "#",
+                domain: "contact.local",
+                description: descParts.join(" | ") || "Contact enregistré",
+                category: targetCategory,
+                favorite: false,
+                customIcon: "user"
+            });
+
+            closeContactModal();
+            renderFolders();
+            renderCards();
+            saveState();
+        }
+
+
+
+
+        function clearSearch() {
+            document.getElementById('search-bar').value = '';
+            searchQuery = '';
+            document.getElementById('clear-search').style.display = 'none';
+            renderCards();
+        }
+
+
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>'"]/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[char]));
+        }
+
+
+        function renameFolder(index) {
+            const folder = folders[index];
+            if (!folder) return;
+            const name = prompt('Nouveau nom de la catégorie :', folder.name);
+            if (name === null) return;
+            const cleanName = name.trim();
+            if (!cleanName) return alert('Le nom ne peut pas être vide.');
+            if (folders.some((f, i) => i !== index && f.name.toLowerCase() === cleanName.toLowerCase())) {
+                return alert('Cette catégorie existe déjà.');
+            }
+
+            const oldName = folder.name;
+            folder.name = cleanName;
+            linksData.forEach(link => { if (link.category === oldName) link.category = cleanName; });
+            if (activeFolder === oldName) activeFolder = cleanName;
+            closeAllMenus();
+            renderFolders();
+            renderCards();
+            saveState();
+        }
+
+
+        function deleteFolder(index) {
+            const folder = folders[index];
+            if (!folder) return;
+            if (folders.length === 1) {
+                return alert('Impossible de supprimer la dernière catégorie. Créez-en une autre avant.');
+            }
+
+            const usedLinks = linksData.filter(link => link.category === folder.name);
+            let target = null;
+            if (usedLinks.length) {
+                const choices = folders.filter((_, i) => i !== index);
+                const names = choices.map((f, i) => `${i + 1}. ${f.name}`).join('\n');
+                const answer = prompt(`Cette catégorie contient ${usedLinks.length} élément(s).\n\nChoisissez la catégorie de destination :\n${names}`, '1');
+                if (answer === null) return;
+                const choice = Number(answer) - 1;
+                target = choices[choice];
+                if (!target) return alert('Choix invalide.');
+            }
+
+            if (!confirm(`Supprimer la catégorie « ${folder.name} » ?`)) return;
+            if (target) linksData.forEach(link => { if (link.category === folder.name) link.category = target.name; });
+
+            const oldName = folder.name;
+            folders.splice(index, 1);
+            if (activeFolder === oldName) activeFolder = target ? target.name : 'all';
+            closeAllMenus();
+            renderFolders();
+            renderCards();
+            saveState();
+        }
+
+
+    
+        const $ = id => document.getElementById(id);
+        const isMobile = () => matchMedia('(max-width:900px)').matches;
+        const isImg = v => /^(https?:|data:image\/)/i.test(v || '');
+
+        function safeUrl(u) {
+            u = String(u || '').trim();
+            if (!u || u === '#') return '#';
+            if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+            try { const p = new URL(u); return /^https?:$/.test(p.protocol) ? p.href : '#'; } catch (e) { return '#'; }
+        }
+
+        function loadState() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+                if (!saved) return;
+                if (Array.isArray(saved.folders)) folders = saved.folders;
+                if (Array.isArray(saved.linksData)) linksData = saved.linksData;
+                window.TARGET_NOTES_DATA = saved.notes || '';
+                if (saved.sidebarMinimized) document.body.classList.add('sidebar-minimized');
+            } catch (e) { console.warn('Données locales invalides, données par défaut utilisées.', e); }
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify({ folders, linksData, notes: window.TARGET_NOTES_DATA || '' }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'osint-workspace-export.json';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        function deleteAllData() {
+            if (!confirm('Supprimer définitivement toutes les données enregistrées dans ce navigateur (liens, catégories, contacts, notes) ?')) return;
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            location.reload();
+        }
+
+        const LEGAL = {
+            privacy: { title: 'Politique de confidentialité', html: `
+                <p>Dernière mise à jour : 28 novembre 2026.</p>
+                <h4>1. Éditeur</h4><p>figotago — contact : gefelito68@outlook.fr.</p>
+                <h4>2. Données concernées</h4><p>Les liens, catégories, notes et fiches contact que vous saisissez. Elles sont enregistrées uniquement dans le stockage local (localStorage) de votre navigateur. Aucune donnée n'est envoyée à un serveur de l'éditeur. Il n'y a ni compte, ni cookie, ni outil de mesure d'audience, ni publicité.</p>
+                <h4>3. Services tiers</h4><p>L'application ne charge ni police, ni script, ni favicon externes. Les icônes personnalisées définies par URL sont chargées depuis l'adresse que vous indiquez : le serveur concerné peut voir votre adresse IP. Les sites ouverts depuis vos liens appliquent leur propre politique.</p>
+                <h4>4. Données de tiers</h4><p>Les fiches contact peuvent contenir des données personnelles de tiers (nom, téléphone, adresse, date de naissance, immatriculation, adresse IP). Vous êtes responsable de leur licéité au regard du RGPD : finalité légitime, minimisation, durée limitée et, hors usage strictement personnel, information des personnes concernées.</p>
+                <h4>5. Conservation et sécurité</h4><p>Les données sont conservées jusqu'à leur suppression par vos soins ou l'effacement des données du site dans votre navigateur. Elles ne sont pas chiffrées : toute personne ayant accès à votre session peut les lire. Évitez d'y stocker des données sensibles sur un appareil partagé.</p>
+                <h4>6. Vos droits</h4><p>Vous pouvez à tout moment exporter ou supprimer vos données ci-dessous. Pour toute question, contactez l'éditeur ; vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+                <p class="legal-actions"><button class="btn" onclick="exportData()">Exporter mes données</button> <button class="btn btn-danger" onclick="deleteAllData()">Supprimer mes données</button></p>` },
+            terms: { title: "Conditions d'utilisation", html: `
+                <p>Dernière mise à jour : 28 novembre 2026.</p>
+                <h4>1. Objet</h4><p>Cet outil organise des liens, notes et fiches de contact pour la recherche d'informations en sources ouvertes. Il est fourni gratuitement et en l'état.</p>
+                <h4>2. Usage licite</h4><p>Vous vous engagez à n'utiliser l'outil qu'à des fins légales et à respecter le droit applicable (protection des données, vie privée, propriété intellectuelle) ainsi que les conditions des sites tiers que vous consultez.</p>
+                <h4>3. Usages interdits</h4><p>Harcèlement, surveillance ou traque de personnes, usurpation d'identité, intrusion dans un système, collecte illicite de données et toute activité portant atteinte aux droits d'autrui.</p>
+                <h4>4. Contenus saisis</h4><p>Vous êtes seul responsable des informations que vous enregistrez, en particulier celles concernant des tiers.</p>
+                <h4>5. Liens externes</h4><p>L'éditeur n'est pas responsable du contenu, de la disponibilité ou des pratiques des sites vers lesquels pointent les liens.</p>
+                <h4>6. Responsabilité</h4><p>Dans les limites permises par la loi, l'éditeur ne garantit pas l'absence d'erreur ou d'interruption et n'est pas responsable des pertes de données ni des usages faits de l'outil. Pensez à exporter vos données régulièrement.</p>
+                <h4>7. Évolution et droit applicable</h4><p>Ces conditions peuvent être modifiées ; la version affichée fait foi. Elles sont soumises au droit français.</p>` }
+        };
+        function openLegal(k) { $('legal-title').textContent = LEGAL[k].title; $('legal-body').innerHTML = LEGAL[k].html; $('legal-modal').classList.add('open'); }
+        function closeLegal() { $('legal-modal').classList.remove('open'); }
+
+        function toggleSidebar() {
+            if (isMobile()) { document.body.classList.toggle('nav-open'); return; }
+            document.body.classList.toggle('sidebar-minimized');
+            updateSidebarBtn(); saveState();
+        }
+        function toggleTheme() {
+            const r = document.documentElement;
+            r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+            updateThemeBtn(); saveState();
+        }
+
+        function closeAllMenus() { document.querySelectorAll('.folder-dropdown-menu, .card-dropdown-menu').forEach(m => m.remove()); }
+        function placeMenu(menu, anchor) {
+            const r = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+            menu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+            menu.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px';
+        }
+        function toggleCardMenu(event, id) {
+            event.stopPropagation(); closeAllMenus();
+            const menu = document.createElement('div');
+            menu.className = 'card-dropdown-menu show';
+            menu.innerHTML = `<button class="dropdown-item" onclick="openEditModal(${id})">${IC('edit')}Modifier</button><button class="dropdown-item danger" onclick="deleteLink(${id})">${IC('trash')}Supprimer</button>`;
+            document.body.appendChild(menu); placeMenu(menu, event.currentTarget);
+        }
+        function toggleFolderMenu(event, index) {
+            event.stopPropagation(); closeAllMenus();
+            if (!folders[index]) return;
+            const menu = document.createElement('div');
+            menu.className = 'folder-dropdown-menu show';
+            menu.innerHTML = `<button class="dropdown-item" onclick="renameFolder(${index})">${IC('edit')}Renommer</button><button class="dropdown-item" onclick="changeFolderIcon(${index})">${IC('grid')}Changer l’icône</button><button class="dropdown-item danger" onclick="deleteFolder(${index})">${IC('trash')}Supprimer</button>`;
+            document.body.appendChild(menu); placeMenu(menu, event.currentTarget);
+        }
+
+        let _noteTimer, _searchTimer;
+        function saveNotes() { window.TARGET_NOTES_DATA = $('target-notes').value; clearTimeout(_noteTimer); _noteTimer = setTimeout(saveState, 400); }
+        function handleSearch() {
+            clearTimeout(_searchTimer);
+            _searchTimer = setTimeout(() => {
+                searchQuery = $('search-bar').value.trim().toLowerCase();
+                $('clear-search').style.display = searchQuery ? 'flex' : 'none';
+                renderCards();
+            }, 120);
+        }
+        function selectFolder(f) {
+            activeFolder = f; renderFolders(); renderCards();
+            if (isMobile()) document.body.classList.remove('nav-open');
+        }
+
+        function saveLink() {
+            const id = $('editing-link-id').value, title = $('new-link-title').value.trim(), url = $('new-link-url').value.trim();
+            const icon = $('new-link-icon').value.trim(), desc = $('new-link-desc').value.trim(), folder = $('new-link-folder').value;
+            if (!title || !url) { alert("Le titre et l'URL sont requis."); return; }
+            const safe = safeUrl(url);
+            if (safe === '#' && url !== '#') { alert('URL invalide : seuls les liens http et https sont acceptés.'); return; }
+            const item = id ? linksData.find(l => String(l.id) === id) : null;
+            const domain = safe === '#' ? ((item && item.domain) || 'lien.local') : new URL(safe).hostname;
+            const fields = { title, url: safe, domain, description: desc, category: folder, customIcon: toKey(icon) };
+            if (item) Object.assign(item, fields); else linksData.push({ id: Date.now(), favorite: false, ...fields });
+            closeModal(); renderFolders(); renderCards(); saveState();
+        }
+
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            $('target-notes').value = window.TARGET_NOTES_DATA || '';
+            const cols = getComputedStyle(document.documentElement).getPropertyValue('--columns-count').trim();
+            const sel = $('column-select');
+            if ([...sel.options].some(o => o.value === cols)) sel.value = cols;
+            updateThemeBtn(); updateSidebarBtn();
+            ['global-nav-list', 'folder-list'].forEach(id => {
+                $(id).addEventListener('click', e => {
+                    const li = e.target.closest('.folder-item');
+                    if (li && !e.target.closest('.folder-menu-btn')) selectFolder(li.dataset.folder);
+                });
+                $(id).addEventListener('keydown', e => {
+                    if (e.key === 'Enter' && e.target.classList.contains('folder-item')) selectFolder(e.target.dataset.folder);
+                });
+            });
+            document.addEventListener('keydown', e => {
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('search-bar').focus(); }
+                if (e.key === 'Escape') { closeModal(); closeContactModal(); closeLegal(); closeAllMenus(); document.body.classList.remove('nav-open'); }
+            });
+            addEventListener('resize', closeAllMenus);
+            document.querySelector('.main-wrapper').addEventListener('scroll', closeAllMenus, { passive: true });
+            renderFolders(); renderCards();
+        });
+
+
+        const IC = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+        const ICON_KEYS = ['folder','wrench','bot','eye','globe','shield','book','user','mail','pin','code','note','link','star'];
+        const EMO = {'📁':'folder','📂':'folder','🧰':'wrench','🤖':'bot','🕵️':'eye','🕵':'eye','📡':'globe','📒':'book','👤':'user','🔗':'link','⭐':'star'};
+        function toKey(v) { v = String(v || '').trim(); if (!v) return ''; return (isImg(v) || ICON_KEYS.includes(v)) ? v : (EMO[v] || ''); }
+        function iconOf(v, fb) {
+            v = toKey(v);
+            if (isImg(v)) return `<img class="ico" src="${escapeHtml(v)}" alt="" referrerpolicy="no-referrer">`;
+            return IC(v || fb);
+        }
+        const folderIcon = icon => iconOf(icon, 'folder');
+
+        let viewMode = 'grid', sortMode = 'manual';
+        try { Object.assign(window, (p => ({ viewMode: p.viewMode || 'grid', sortMode: p.sortMode || 'manual' }))(JSON.parse(localStorage.getItem('osint-prefs-v1') || '{}'))); } catch (e) {}
+        const savePrefs = () => { try { localStorage.setItem('osint-prefs-v1', JSON.stringify({ viewMode, sortMode })); } catch (e) {} };
+        function applyView() {
+            $('cards-container').classList.toggle('list', viewMode === 'list');
+            document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === viewMode));
+            $('sort-select').value = sortMode;
+        }
+        function setView(v) { viewMode = v; savePrefs(); applyView(); }
+        function setSort(v) { sortMode = v; savePrefs(); renderCards(); }
+
+        let _toast;
+        function toast(msg, label, fn) {
+            const t = $('toast');
+            t.innerHTML = `<span>${escapeHtml(msg)}</span>${label ? `<button class="toast-btn" id="toast-act">${escapeHtml(label)}</button>` : ''}`;
+            t.classList.add('show');
+            if (fn) $('toast-act').onclick = () => { fn(); t.classList.remove('show'); };
+            clearTimeout(_toast); _toast = setTimeout(() => t.classList.remove('show'), 5000);
+        }
+
+        function updateSidebarBtn() {
+            const b = $('sidebar-toggle'); if (!b) return;
+            const m = document.body.classList.contains('sidebar-minimized');
+            b.innerHTML = IC(m ? 'right' : 'left');
+            b.title = m ? 'Ouvrir la barre latérale' : 'Réduire la barre latérale';
+            b.setAttribute('aria-label', b.title);
+        }
+        function updateThemeBtn() {
+            const d = document.documentElement.dataset.theme === 'dark';
+            $('theme-btn').innerHTML = IC(d ? 'sun' : 'moon') + (d ? 'Clair' : 'Sombre');
+        }
+
+        function toggleFavorite(id, event) {
+            if (event) event.stopPropagation();
+            const item = linksData.find(l => l.id === id);
+            if (item) { item.favorite = !item.favorite; renderFolders(); renderCards(); saveState(); }
+        }
+        function deleteLink(id) {
+            closeAllMenus();
+            const idx = linksData.findIndex(l => l.id === id);
+            if (idx < 0) return;
+            const [item] = linksData.splice(idx, 1);
+            renderFolders(); renderCards(); saveState();
+            toast('Lien supprimé', 'Annuler', () => { linksData.splice(idx, 0, item); renderFolders(); renderCards(); saveState(); });
+        }
+        function copyLink(id) {
+            const item = linksData.find(l => l.id === id); if (!item) return;
+            const url = safeUrl(item.url);
+            (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Lien copié'), () => toast('Copie impossible dans ce navigateur'));
+        }
+
+        function importData(input) {
+            const file = input.files && input.files[0]; input.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const d = JSON.parse(reader.result);
+                    const f = (Array.isArray(d.folders) ? d.folders : []).filter(x => x && typeof x.name === 'string' && x.name.trim());
+                    const l = (Array.isArray(d.linksData) ? d.linksData : []).filter(x => x && x.title);
+                    if (!f.length && !l.length) throw new Error('vide');
+                    if (!confirm(`Remplacer les données actuelles par ce fichier (${f.length} catégorie(s), ${l.length} élément(s)) ?`)) return;
+                    folders = f.map(x => ({ name: String(x.name).trim(), icon: toKey(x.icon) || 'folder' }));
+                    linksData = l.map((x, n) => ({ id: Number(x.id) || Date.now() + n, title: String(x.title), url: safeUrl(x.url), domain: String(x.domain || 'lien.local'), description: String(x.description || ''), category: String(x.category || ''), favorite: !!x.favorite, customIcon: toKey(x.customIcon), isContactTool: !!x.isContactTool }));
+                    window.TARGET_NOTES_DATA = String(d.notes || ''); $('target-notes').value = window.TARGET_NOTES_DATA;
+                    activeFolder = 'all'; renderFolders(); renderCards(); saveState(); toast('Données importées');
+                } catch (e) { toast('Fichier invalide : export JSON attendu'); }
+            };
+            reader.readAsText(file);
+        }
+
+        let _pick;
+        function pickIcon(cb) {
+            _pick = cb;
+            $('icon-grid').innerHTML = ICON_KEYS.map(k => `<button class="icon-opt" data-k="${k}" aria-label="${k}" title="${k}">${IC(k)}</button>`).join('');
+            $('icon-modal').classList.add('open');
+        }
+        function promptAddFolder() {
+            const name = prompt('Nom de la nouvelle catégorie :');
+            if (name === null) return;
+            const clean = name.trim();
+            if (!clean || folders.some(f => f.name.toLowerCase() === clean.toLowerCase())) { alert('Nom vide ou catégorie déjà existante.'); return; }
+            pickIcon(k => { folders.push({ name: clean, icon: k }); renderFolders(); saveState(); });
+        }
+        function changeFolderIcon(index) {
+            const folder = folders[index]; if (!folder) return;
+            closeAllMenus();
+            pickIcon(k => { folder.icon = k; renderFolders(); saveState(); });
+        }
+
+        function renderFolders() {
+            const row = (key, icon, label, count, extra = '') => `<li class="folder-item${activeFolder === key ? ' active' : ''}" tabindex="0" role="button" data-folder="${escapeHtml(key)}"><div class="folder-left"><span class="folder-icon">${icon}</span><span class="folder-label">${escapeHtml(label)}</span></div><div class="folder-right"><span class="folder-count">${count}</span>${extra}</div></li>`;
+            $('global-nav-list').innerHTML = row('all', IC('grid'), 'Tous les éléments', linksData.length) + row('fav', IC('star'), 'Favoris', linksData.filter(l => l.favorite).length);
+            $('folder-list').innerHTML = folders.map((f, i) => row(f.name, folderIcon(f.icon), f.name, linksData.filter(l => l.category === f.name).length,
+                `<button class="folder-menu-btn" aria-label="Options de la catégorie" onclick="toggleFolderMenu(event, ${i})">${IC('more')}</button>`)).join('');
+        }
+
+        function cardHtml(i) {
+            const id = Number(i.id), url = safeUrl(i.url), ext = url !== '#', desc = i.description || '', ck = toKey(i.customIcon);
+            const tile = ck ? iconOf(ck, 'link') : escapeHtml((i.title || '?').trim().charAt(0).toUpperCase());
+            const link = `href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"`;
+            return `<article class="item-card">
+                <div class="item-top-actions">
+                    <button class="star-btn${i.favorite ? ' active' : ''}" aria-label="${i.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}" onclick="toggleFavorite(${id}, event)">${IC('star')}</button>
+                    <button class="menu-dots-btn" aria-label="Options" onclick="toggleCardMenu(event, ${id})">${IC('more')}</button>
+                </div>
+                <div class="item-header">
+                    <div class="item-icon-wrapper">${tile}</div>
+                    <div class="item-info"><div class="item-title">${escapeHtml(i.title)}</div>${ext ? `<a ${link} class="item-url-text">${escapeHtml(i.domain)}</a>` : `<span class="item-url-text">${escapeHtml(i.domain || '')}</span>`}</div>
+                </div>
+                <div class="item-desc" title="${escapeHtml(desc)}">${escapeHtml(desc)}</div>
+                <div class="item-footer"><span class="item-badge">${escapeHtml(i.category)}</span><div class="item-actions">${ext ? `<button class="btn btn-sm btn-icon" title="Copier le lien" aria-label="Copier le lien" onclick="copyLink(${id})">${IC('copy')}</button>` : ''}${i.isContactTool ? `<button class="btn btn-primary btn-sm" onclick="openContactModal()">${IC('plus')}Créer un contact</button>` : ext ? `<a class="btn btn-sm" ${link}>Visiter${IC('ext')}</a>` : ''}</div></div>
+            </article>`;
+        }
+        function renderCards() {
+            const c = $('cards-container');
+            let list = linksData.filter(l => activeFolder === 'all' || (activeFolder === 'fav' ? l.favorite : l.category === activeFolder));
+            if (searchQuery) list = list.filter(l => [l.title, l.description, l.domain, l.category].some(v => String(v || '').toLowerCase().includes(searchQuery)));
+            if (sortMode === 'az') list = [...list].sort((a, b) => String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' }));
+            else if (sortMode === 'fav') list = [...list].sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
+            $('current-folder-title').textContent = (activeFolder === 'all' ? 'Tous les éléments' : activeFolder === 'fav' ? 'Favoris' : activeFolder) + ' · ' + list.length;
+            c.classList.toggle('enter', animateNext); animateNext = false;
+            c.innerHTML = list.length ? list.map((it, n) => cardHtml(it).replace('class="item-card"', `class="item-card" style="--n:${Math.min(n, 10)}"`)).join('') : `<p class="empty">${searchQuery ? 'Aucun résultat pour cette recherche.' : 'Aucun élément ici. Utilisez « Nouveau site » pour en ajouter.'}</p>`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            folders.forEach(f => { f.icon = toKey(f.icon) || 'folder'; });
+            linksData.forEach(l => { l.customIcon = toKey(l.customIcon); });
+            $('icon-grid').addEventListener('click', e => {
+                const b = e.target.closest('[data-k]'); if (!b) return;
+                const cb = _pick; $('icon-modal').classList.remove('open'); if (cb) cb(b.dataset.k);
+            });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') $('icon-modal').classList.remove('open'); });
+            applyView(); renderFolders(); renderCards();
+        });
+    
+        let animateNext = true;
+        function renderChips() {
+            const el = $('chips'); if (!el) return;
+            const c = (k, l) => `<button class="chip${activeFolder === k ? ' on' : ''}" data-folder="${escapeHtml(k)}">${escapeHtml(l)}</button>`;
+            el.innerHTML = c('all', 'Tous') + c('fav', 'Favoris') + folders.map(f => c(f.name, f.name)).join('');
+            const on = el.querySelector('.on');
+            if (on && isMobile()) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2 });
+            document.querySelectorAll('.bottom-nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === activeFolder));
+        }
+        const _rf = renderFolders;   renderFolders = function () { _rf(); renderChips(); };
+        const _sf = selectFolder;    selectFolder = function (f) { animateNext = true; _sf(f); };
+        const _ss = setSort;         setSort = function (v) { animateNext = true; _ss(v); };
+        const _ut = updateThemeBtn;  updateThemeBtn = function () { _ut(); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = document.documentElement.dataset.theme === 'dark' ? '#121416' : '#f4f5f6'; };
+        const _tt = toggleTheme;     toggleTheme = function () { const r = document.documentElement; r.classList.add('theme-anim'); _tt(); setTimeout(() => r.classList.remove('theme-anim'), 350); };
+        const _tf = toggleFavorite;  toggleFavorite = function (id, e) {
+            _tf(id, e);
+            const it = linksData.find(l => l.id === id), b = document.querySelector(`.star-btn[onclick^="toggleFavorite(${id},"]`);
+            if (it && it.favorite && b) b.classList.add('pop');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) selectFolder(b.dataset.folder); });
+            let sx = 0, sy = 0, st = 0;
+            document.addEventListener('touchstart', e => { const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now(); }, { passive: true });
+            document.addEventListener('touchend', e => {
+                if (!isMobile()) return;
+                const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+                if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * .6 || Date.now() - st > 600) return;
+                const open = document.body.classList.contains('nav-open');
+                if (dx < 0 && open) document.body.classList.remove('nav-open');
+                else if (dx > 0 && !open && sx < 24) document.body.classList.add('nav-open');
+            }, { passive: true });
+            updateThemeBtn(); animateNext = true; renderFolders(); renderCards();
+        });
+    </script>
+</body>
+</html>
