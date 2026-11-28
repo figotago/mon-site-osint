@@ -40,13 +40,3 @@ Le but est d’avoir une plateforme personnelle pour tester des modules et progr
 Le site est hébergé via GitHub Pages.  
 Il est accessible dans Releases avec le lien et le fichier HTML.
 La bêta de la prochaine MAJ est toujours dispo
-
-## ⚙️ À venir pour la grosse MAJ v3.0
-- Correction de bug
-- Changement d'interface
-- Ajout d’un tableau de bord OSINT
-- Modification "Carnet d'adresses Cible"
-- Ajout de note améliorer
-- ajout de création de compte et de sauvegarde de données
-- Autre amélioration et d'ajout de fonctionalité
-(La version est disponible en bêta qui est la version 3.0)
