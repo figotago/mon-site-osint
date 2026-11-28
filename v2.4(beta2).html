@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="fr" style="--columns-count: 3;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f6">
+<title>OSINT &amp; CSINT Workspace</title>
+<script>try{var d=JSON.parse(localStorage.getItem('osint-dashboard-v23')||'null'),t=d&&d.theme,r=document.documentElement;if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';r.dataset.theme=t;if(d&&d.columns)r.style.setProperty('--columns-count',d.columns)}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>
+:root{--bg:#f4f5f6;--surface:#fff;--surface-2:#eff1f3;--border:#dcdfe3;--text:#1c1f23;--muted:#5b636c;--accent:#3b5b7e;--accent-soft:#e4eaf1;--on-accent:#fff;--danger:#b4363f;--star:#b7791f;--r:8px;--columns-count:3}
+[data-theme=dark]{--bg:#121416;--surface:#1a1d20;--surface-2:#23272b;--border:#30353a;--text:#e6e8ea;--muted:#9aa1a9;--accent:#8fb0d3;--accent-soft:#242d37;--on-accent:#0f1317;--danger:#e57f86;--star:#e0b050}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);cursor:pointer;font-size:13px;font-weight:500;text-decoration:none;color:var(--text)}
+.btn:hover{background:var(--surface-2)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent);filter:brightness(1.08)}
+.btn-danger{color:var(--danger)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.field{width:100%;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);outline:0}
+.field:focus{border-color:var(--accent)}
+.field option{background:var(--surface);color:var(--text)}
+
+/* Barre latérale */
+.side{width:280px;flex:none;display:flex;flex-direction:column;gap:12px;padding:16px;height:100dvh;overflow:hidden;border-radius:0;border-width:0 1px 0 0}
+.sidebar-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sidebar-title{font-weight:600;white-space:nowrap;overflow:hidden}
+.add-folder-top{width:100%}
+.sidebar-sections{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.sidebar-section-title{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;padding-left:4px}
+.folder-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.folder-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;color:var(--muted);font-weight:500}
+.folder-item:hover{background:var(--surface-2);color:var(--text)}
+.folder-item.active{background:var(--accent-soft);color:var(--text)}
+.folder-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;pointer-events:none}
+.folder-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-right{display:flex;align-items:center;gap:4px}
+.folder-count{font-size:12px;color:var(--muted)}
+.ico{width:18px;height:18px;object-fit:contain}
+.folder-menu-btn,.menu-dots-btn,.star-btn{background:none;border:0;cursor:pointer;color:var(--muted);padding:2px 7px;border-radius:4px;line-height:1.3}
+.folder-menu-btn:hover,.menu-dots-btn:hover,.star-btn:hover{background:var(--surface-2);color:var(--text)}
+.star-btn.active{color:var(--star)}
+.sidebar-notes-box{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2)}
+.sidebar-notes-header{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.sidebar-notes-textarea{width:100%;min-height:90px;resize:vertical;background:transparent;border:0;outline:0;font-size:13px}
+.sidebar-notes-textarea::placeholder,.search-input::placeholder{color:var(--muted)}
+.sidebar-social-footer{display:flex;gap:6px;padding-top:12px;border-top:1px solid var(--border)}
+.social-icon-link{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:6px;color:var(--muted)}
+.social-icon-link:hover{color:var(--text);background:var(--surface-2)}
+.social-icon-link svg{width:18px;height:18px;fill:currentColor}
+
+/* Contenu */
+.main-wrapper{flex:1;min-width:0;height:100dvh;overflow-y:auto;padding:24px}
+.container{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{font-size:22px;font-weight:650}
+header p{color:var(--muted)}
+.header-controls{display:flex;gap:8px;flex-wrap:wrap}
+.search-card{display:flex;align-items:center;gap:10px;padding:2px 14px}
+.search-card:focus-within{border-color:var(--accent)}
+.search-input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:10px 0}
+.clear-search-btn{display:none;align-items:center;justify-content:center;width:22px;height:22px;border:0;border-radius:50%;background:var(--surface-2);color:var(--muted);cursor:pointer;font-size:11px}
+.keyboard-shortcut{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 7px;white-space:nowrap}
+.category-card{padding:16px}
+.category-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.category-title h2{font-size:16px;font-weight:600}
+.category-title .field{width:140px}
+.columns-container{display:grid;grid-template-columns:repeat(var(--columns-count),minmax(0,1fr));gap:12px;align-items:start}
+.empty{grid-column:1/-1;color:var(--muted);padding:24px 0;text-align:center}
+.item-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);content-visibility:auto;contain-intrinsic-size:auto 150px}
+
+.item-top-actions{position:absolute;top:8px;right:8px;display:flex;gap:2px}
+.item-header{display:flex;align-items:flex-start;gap:12px;min-width:0;padding-right:56px}
+.item-icon-wrapper{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:18px;font-weight:600}
+.item-icon-wrapper img{width:24px;height:24px;object-fit:contain}
+.item-info{display:flex;flex-direction:column;min-width:0;flex:1}
+.item-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-url-text{font-size:12px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+a.item-url-text:hover{text-decoration:underline}
+.item-desc{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.item-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+.item-badge{font-size:12px;color:var(--muted);background:var(--surface-2);border-radius:5px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;padding:4px 0 8px}
+.link-btn{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer}
+.link-btn:hover{color:var(--text)}
+
+/* Menus et modales */
+.folder-dropdown-menu,.card-dropdown-menu{position:fixed;z-index:200;min-width:170px;display:none;flex-direction:column;gap:2px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.folder-dropdown-menu.show,.card-dropdown-menu.show{display:flex}
+.dropdown-item{width:100%;text-align:left;padding:8px 12px;border:0;border-radius:5px;background:none;cursor:pointer;font-size:13px}
+.dropdown-item:hover{background:var(--surface-2)}
+.dropdown-item.danger{color:var(--danger)}
+.modal-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}
+.modal-overlay.open{display:flex}
+.modal-card{width:100%;max-width:520px;max-height:90dvh;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:14px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-header h3{font-size:17px;font-weight:600}
+.modal-form-group{display:flex;flex-direction:column;gap:4px}
+.modal-form-group label{font-size:13px;font-weight:500;color:var(--muted)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.legal{max-width:640px}
+.legal h4{margin:14px 0 2px;font-size:14px}
+.legal p{color:var(--muted)}
+.legal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mobile-sidebar-toggle,#nav-backdrop{display:none}
+
+@media (min-width:901px){
+ body.sidebar-minimized .side{width:64px;padding:16px 8px}
+ body.sidebar-minimized .sidebar-header{justify-content:center}
+ body.sidebar-minimized .sidebar-title,body.sidebar-minimized .add-folder-top,body.sidebar-minimized .sidebar-section-title,body.sidebar-minimized .folder-label,body.sidebar-minimized .folder-right,body.sidebar-minimized .sidebar-notes-box,body.sidebar-minimized .sidebar-social-footer{display:none}
+ body.sidebar-minimized .folder-item{justify-content:center}
+ body.sidebar-minimized .folder-left{flex:none}
+}
+@media (max-width:900px){
+ body{display:block}
+ .side{position:fixed;top:0;left:0;bottom:0;z-index:100;width:min(300px,86vw);transform:translateX(-100%);border-width:0 1px 0 0}
+ body.nav-open .side{transform:none}
+ body.nav-open #nav-backdrop{display:block;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45)}
+ .mobile-sidebar-toggle{display:inline-flex;position:fixed;top:12px;left:12px;z-index:80;width:42px;height:42px;padding:0;font-size:18px}
+ body.nav-open .mobile-sidebar-toggle{display:none}
+ .main-wrapper{padding:66px 12px 16px}
+ .columns-container{grid-template-columns:1fr}
+ .category-title .field,.keyboard-shortcut{display:none}
+ .header-controls{width:100%}
+ .header-controls .btn{flex:1;min-height:42px}
+ .modal-overlay{align-items:flex-end;padding:8px}
+ .modal-card{padding:18px}
+ .btn,.dropdown-item,.folder-item{min-height:40px}
+}
+
+
+/* v3 : icônes, design */
+:root{--accent:#3d5fa8;--accent-soft:#e8edf8;--r:10px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07)}
+[data-theme=dark]{--accent:#8fa8e8;--accent-soft:#232b3d;--shadow:0 1px 2px rgba(0,0,0,.45)}
+.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.star-btn.active .i{fill:currentColor}
+.btn{box-shadow:var(--shadow)}
+.btn-primary{box-shadow:none}
+.btn-icon{padding:8px;min-width:36px}
+.btn-sm.btn-icon{padding:4px 8px;min-width:0}
+.btn-sm .i{width:14px;height:14px}
+.panel,.item-card{box-shadow:var(--shadow)}
+.side{box-shadow:none}
+.main-wrapper{padding:28px 32px}
+h1{font-size:24px;letter-spacing:-.01em}
+.search-card{padding:2px 16px;border-radius:12px}
+.search-card>.i{color:var(--muted)}
+.category-card{border-radius:14px;padding:20px}
+.item-card{border-radius:12px;padding:16px}
+
+.item-icon-wrapper{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.item-icon-wrapper .i{width:20px;height:20px}
+.item-icon-wrapper img{width:22px;height:22px}
+.item-badge{border-radius:999px;padding:2px 10px}
+.item-actions{display:flex;gap:6px}
+.folder-item{border-radius:8px}
+.folder-item.active{background:var(--accent-soft);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+.folder-icon{display:inline-flex;color:var(--muted)}
+.folder-item.active .folder-icon{color:var(--accent)}
+.folder-menu-btn .i,.menu-dots-btn .i,.star-btn .i{width:16px;height:16px}
+.dropdown-item{display:flex;align-items:center;gap:8px}
+.dropdown-item .i{width:15px;height:15px}
+.category-controls{display:flex;align-items:center;gap:8px}
+.category-title .field{width:auto}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.seg button{display:flex;padding:7px 10px;border:0;background:none;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--accent-soft);color:var(--accent)}
+.columns-container.list{grid-template-columns:1fr;gap:8px}
+.columns-container.list .item-card{flex-direction:row;align-items:center;gap:16px;padding:10px 14px}
+.columns-container.list .item-header{flex:1.2;padding-right:0}
+.columns-container.list .item-desc{flex:2}
+.columns-container.list .item-footer{order:2;border:0;padding:0;gap:12px}
+.columns-container.list .item-top-actions{order:3;position:static}
+#icon-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.icon-opt{display:flex;align-items:center;justify-content:center;height:46px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);cursor:pointer}
+.icon-opt:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:400;display:none;align-items:center;gap:14px;padding:10px 16px;border-radius:10px;background:var(--text);color:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:13px;max-width:calc(100vw - 24px)}
+#toast.show{display:flex}
+.toast-btn{background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+@media (max-width:900px){
+ .main-wrapper{padding:66px 12px 16px}
+ .category-title{flex-wrap:wrap}
+ .category-title #sort-select{display:block}
+ .category-title #column-select,.seg{display:none}
+ .columns-container.list .item-card{flex-direction:column;align-items:stretch}
+}
+
+/* v4 : mobile + animations */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes menu{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes star{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes toast{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.enter .item-card{animation:rise .38s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--n,0)*35ms)}
+
+
+.btn{transition:background-color .15s,transform .1s,filter .15s}
+.btn:active,.chip:active,.bottom-nav button:active{transform:scale(.96)}
+.folder-item,.chip,.icon-opt,.seg button{transition:background-color .15s,color .15s,border-color .15s}
+.star-btn.pop .i{animation:star .35s ease}
+.folder-dropdown-menu.show,.card-dropdown-menu.show{animation:menu .14s ease-out;transform-origin:top right}
+.modal-overlay.open{animation:fade .18s ease-out}
+.modal-overlay.open .modal-card{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+#toast.show{animation:toast .22s ease-out}
+.header-fade{animation:fade .4s ease-out}
+.theme-anim *,.theme-anim *::before{transition:background-color .25s,color .25s,border-color .25s,fill .25s!important}
+@media (min-width:901px){.side{transition:width .22s ease}}
+.chips,.bottom-nav{display:none}
+html{-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+@media (max-width:900px){
+ .mobile-sidebar-toggle{display:none!important}
+ .main-wrapper{padding:calc(14px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));overscroll-behavior-y:contain}
+ body.nav-open .main-wrapper{overflow:hidden}
+ h1{font-size:20px}
+ header p{font-size:13px}
+ .top-header{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;gap:8px}
+ .header-controls{width:auto;flex:none;flex-wrap:nowrap}
+ .header-controls .btn:first-child,.header-controls #theme-btn{font-size:0;gap:0;padding:8px;min-width:40px}
+ .header-controls .btn:first-child{display:none}
+ .header-controls .btn{min-height:40px;flex:none}
+ .search-card{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5;padding:0 14px}
+ .search-input{font-size:16px;padding:12px 0}
+ .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:2px 14px;scrollbar-width:none;scroll-snap-type:x proximity}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex:none;scroll-snap-align:center;padding:8px 16px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+ .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+ .category-card{padding:14px;border-radius:14px}
+ .item-card{padding:14px}
+ .item-header{padding-right:88px}
+ .item-top-actions{top:6px;right:6px;gap:0}
+ .star-btn,.menu-dots-btn{padding:10px}
+ .side{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ body.nav-open .side{box-shadow:0 0 40px rgba(0,0,0,.3)}
+ body.nav-open #nav-backdrop{animation:fade .25s ease-out}
+ .folder-menu-btn{padding:8px 10px}
+ .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}
+ .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:0;border-radius:10px;background:none;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer}
+ .bottom-nav button.on{color:var(--accent)}
+ .bottom-nav .i{width:22px;height:22px}
+ body.nav-open .bottom-nav{display:none}
+ #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ input,select,textarea,.field{font-size:16px}
+ .modal-overlay{padding:0}
+ .modal-card{max-width:none;border-radius:18px 18px 0 0;max-height:92dvh;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+ .modal-card::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 2px;flex:none}
+ .modal-overlay.open .modal-card{animation:sheet .28s cubic-bezier(.2,.8,.2,1)}
+ .modal-actions .btn{flex:1;min-height:44px}
+ .dropdown-item{min-height:44px}
+ .legal-links{padding-bottom:8px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* v5 : réseaux sociaux, notes, carnet, outils */
+.sidebar-social-footer{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:8px;align-items:center;padding-top:12px;border-top:1px solid var(--border)}
+.social-icon-link{width:100%;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;color:var(--muted)}
+.social-icon-link svg{width:18px;height:18px;display:block;fill:currentColor}
+.muted-sm{font-size:12px;color:var(--muted)}
+.row-gap{display:flex;gap:6px;align-items:center}
+.only-mobile{display:none}
+.modal-card.wide{max-width:980px;height:min(80dvh,720px);padding:0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;overflow:hidden}
+.split-list{display:flex;flex-direction:column;gap:10px;padding:14px;border-right:1px solid var(--border);min-height:0}
+.split-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.split-items{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.split-foot{display:flex;gap:8px}
+.split-letter{padding:8px 10px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+.split-detail{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;padding:16px;overflow-y:auto}
+.note-item,.contact-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--text);cursor:pointer}
+.contact-item{flex-direction:row;align-items:center;gap:10px}
+.note-item.on,.contact-item.on{background:var(--accent-soft)}
+.note-t{display:flex;align-items:center;gap:6px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.note-t .i{width:13px;height:13px;flex:none;color:var(--star);fill:currentColor}
+.note-p{font-size:12px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.note-d{font-size:11px;color:var(--muted)}
+.ci-text{display:flex;flex-direction:column;min-width:0}
+.note-title{font-size:18px;font-weight:600}
+.note-body{flex:1;min-height:240px;resize:none;line-height:1.6}
+#note-pin.active{color:var(--star)}
+#note-pin.active .i{fill:currentColor}
+.avatar{width:48px;height:48px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.avatar.sm{width:34px;height:34px;font-size:12px}
+.chead{display:flex;align-items:center;gap:14px}
+.ctitle{font-size:18px;font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip-tag{font-size:12px;background:var(--surface-2);border-radius:999px;padding:2px 10px}
+.drow{display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--border)}
+.dl{font-size:12px;color:var(--muted);padding-top:2px}
+.dv{white-space:pre-wrap;word-break:break-word}
+.dv a{color:var(--accent)}
+.copy-mini{background:none;border:0;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:4px}
+.copy-mini .i{width:15px;height:15px}
+.cform{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cform .full{grid-column:1/-1}
+.tool-card{max-width:680px}
+.tool-card textarea.field{resize:vertical}
+.tool-out{min-height:90px;max-height:38dvh;overflow:auto;padding:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.tool-out a{color:var(--accent)}
+@media (max-width:900px){
+ .modal-card.wide{display:block;height:92dvh;padding:0}
+ .modal-card.wide::before{display:none}
+ .split-list,.split-detail{height:100%;border:0}
+ .split-detail{display:none}
+ .show-detail .split-list{display:none}
+ .show-detail .split-detail{display:flex}
+ .only-mobile{display:inline-flex}
+ .cform{grid-template-columns:1fr}
+ .drow{grid-template-columns:1fr auto}
+ .dl{grid-column:1/-1}
+ .note-item,.contact-item{min-height:56px}
+ .tool-card{max-height:92dvh}
+}
+
+/* v6 : catégories, confirmations, accueil */
+#folder-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
+.icon-opt.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.form-error{min-height:16px;font-size:12px;color:var(--danger)}
+.modal-card.small{max-width:420px}
+.btn.btn-danger{color:var(--danger);border-color:var(--danger)}
+.check{display:flex;align-items:center;gap:10px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.chip-add{border-style:dashed;color:var(--muted)}
+.home{display:flex;flex-direction:column;gap:16px;padding:18px;border-radius:14px}
+.welcome h2{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.welcome p{color:var(--muted)}
+.welcome p::first-letter{text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);text-align:left;color:var(--text)}
+button.stat{cursor:pointer}
+.stat b{font-size:22px;font-weight:650;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
+.home-label{margin-bottom:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.qtile{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;text-decoration:none;cursor:pointer}
+.qtile span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.qtile .i{color:var(--accent)}
+.qinit{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:600}
+@media (max-width:900px){.home{padding:14px}.modal-card.small{max-width:none}}
+
+/* v7 : espace de travail et accueil */
+.sec-row{display:flex;justify-content:space-between;align-items:center}
+.sec-row .folder-menu-btn{padding:2px 6px}
+#home-panel.home{background:none;border:0;box-shadow:none;padding:0;gap:14px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:18px;border-radius:14px}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.widget{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;min-width:0}
+.widget.wide{grid-column:1/-1}
+.widget-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.widget-head h3{font-size:14px;font-weight:600}
+.wlink{background:none;border:0;color:var(--accent);font-size:12px;cursor:pointer}
+.wrow{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:var(--surface-2);color:var(--text);text-align:left;text-decoration:none;cursor:pointer;min-width:0}
+.wr-t{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wr-s{font-size:12px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.task-mini{flex-direction:row;align-items:center;gap:10px;cursor:default}
+.task-mini .wr-t{flex:1;font-weight:500}
+.task-mini input,.task input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.widget .wrow+.wrow{margin-top:-2px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cat-tile{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer}
+.cat-tile .i{color:var(--accent)}
+.cat-ico{display:inline-flex}
+.cat-name{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cat-tile small{color:var(--muted)}
+.cat-add{border-style:dashed;color:var(--muted)}
+.hs-blocks{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.tabs{display:inline-flex;align-self:flex-start;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.tabs button{padding:7px 14px;border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--accent-soft);color:var(--accent)}
+.task-add{display:grid;grid-template-columns:1fr 120px 150px auto;gap:8px}
+.task{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border)}
+.task-main{flex:1;display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
+.task-text{word-break:break-word}
+.task.done .task-text{text-decoration:line-through;color:var(--muted)}
+.prio{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--surface-2)}
+.prio.p1{color:var(--star)}
+.prio.p2{color:var(--danger)}
+.due{font-size:12px;color:var(--muted);white-space:nowrap}
+.due.late{color:var(--danger);font-weight:600}
+.tl-day{margin-top:14px;font-size:12px;font-weight:600;color:var(--muted)}
+.tl-day::first-letter{text-transform:uppercase}
+.tl-item{display:grid;grid-template-columns:48px 1fr auto;gap:10px;margin-left:4px;padding:8px 0 8px 12px;border-left:2px solid var(--border)}
+.tl-time{padding-top:2px;font-size:12px;font-weight:600;color:var(--accent)}
+.tl-title{font-weight:600;word-break:break-word}
+.tl-detail{color:var(--muted);white-space:pre-wrap;word-break:break-word}
+.tl-body a{color:var(--accent)}
+#snip-list{display:flex;flex-direction:column;gap:8px}
+.snip{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--border);border-radius:10px}
+.snip-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.snip-body{margin:0;max-height:120px;overflow:auto;color:var(--muted);font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+@media (max-width:900px){
+ .home-grid{grid-template-columns:1fr}
+ .hero{padding:14px}
+ .hero-actions .btn{flex:1 1 30%}
+ .hs-blocks{grid-template-columns:1fr}
+ .task-add{grid-template-columns:1fr 1fr}
+ .task-add .field:first-child,.task-add .btn{grid-column:1/-1}
+ .tl-item{grid-template-columns:42px 1fr}
+ .tl-item .row-gap{grid-column:2}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1z"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol><symbol id="i-bot" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol></defs></svg>
+<aside class="side panel" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-title">OSINT et outils</div>
+        <button class="btn toggle-btn-sidebar" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Réduire la barre latérale" title="Réduire la barre latérale"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+    </div>
+    <div class="sidebar-sections">
+        <div><div class="sidebar-section-title">Navigation</div><ul class="folder-list" id="global-nav-list"></ul></div>
+        <div><div class="sidebar-section-title sec-row"><span>Catégories</span><button class="folder-menu-btn" onclick="openFolderModal('add')" title="Nouvelle catégorie" aria-label="Nouvelle catégorie"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div><ul class="folder-list" id="folder-list"></ul></div>
+        <div><div class="sidebar-section-title">Espace de travail</div><ul class="folder-list"><li class="folder-item" tabindex="0" role="button" onclick="openNotes()"><div class="folder-left"><span class="folder-icon"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></span><span class="folder-label">Bloc-notes</span></div><div class="folder-right"><span class="folder-count" id="notes-count">0</span></div></li><li class="folder-item" tabindex="0" role="button" onclick="openContacts()"><div class="folder-left"><span class="folder-icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="folder-label">Carnet d'adresses</span></div><div class="folder-right"><span class="folder-count" id="contacts-count">0</span></div></li><li class="folder-item" tabindex="0" role="button" onclick="openTasks()"><div class="folder-left"><span class="folder-icon"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="folder-label">Tâches</span></div><div class="folder-right"><span class="folder-count" id="tasks-count">0</span></div></li><li class="folder-item" tabindex="0" role="button" onclick="openTimeline()"><div class="folder-left"><span class="folder-icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="folder-label">Chronologie</span></div><div class="folder-right"><span class="folder-count" id="timeline-count">0</span></div></li><li class="folder-item" tabindex="0" role="button" onclick="openSnips()"><div class="folder-left"><span class="folder-icon"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></span><span class="folder-label">Extraits</span></div><div class="folder-right"><span class="folder-count" id="snips-count">0</span></div></li></ul></div>
+    </div>
+    <div class="sidebar-social-footer">
+            <a href="https://github.com/figotago/mon-site-osint" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="GitHub">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
+            </a>
+            <a href="https://discord.com/users/959127618500853811" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="Discord">
+                <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path></svg>
+            </a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="X (Twitter)">
+                <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+            </a>
+            <a href="https://web.telegram.org" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="Telegram">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.897-.962 6.502-1.359 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.903-1.056-.693-1.653-1.124-2.678-1.8-1.185-.781-.417-1.21.258-1.911.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635.099-.002.321.023.465.141.119.098.152.228.163.33.016.116.033.378.017.585z"></path></svg>
+            </a>
+        </div>
+</aside>
+<div id="nav-backdrop" onclick="toggleSidebar()"></div>
+<button class="btn mobile-sidebar-toggle" onclick="toggleSidebar()" aria-label="Ouvrir le menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+
+<div class="main-wrapper">
+    <div class="container">
+        <div class="top-header">
+            <header>
+                <h1 id="app-title">OSINT &amp; CSINT Workspace</h1>
+                <p id="app-subtitle">Investigation, réseaux sociaux et centralisation d'indices</p>
+            </header>
+            <div class="header-controls">
+                <button class="btn btn-primary" onclick="openAddModal()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau site</button>
+                <button class="btn" onclick="toggleTheme()" id="theme-btn">Thème</button><button class="btn btn-icon" onclick="openHome()" title="Personnaliser l'accueil" aria-label="Personnaliser l'accueil"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button><button class="btn btn-icon" onclick="exportData()" title="Exporter les données" aria-label="Exporter les données"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></button><button class="btn btn-icon" onclick="$('import-file').click()" title="Importer des données" aria-label="Importer des données"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg></button><input type="file" id="import-file" accept="application/json,.json" hidden onchange="importData(this)">
+            </div>
+        </div>
+        <div class="panel search-card">
+            <svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search-bar" class="search-input" placeholder="Rechercher une ressource, un outil…" aria-label="Rechercher" oninput="handleSearch()">
+            <button id="clear-search" class="clear-search-btn" onclick="clearSearch()" title="Effacer" aria-label="Effacer la recherche"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+            <span class="keyboard-shortcut">Ctrl K</span>
+        </div>
+        <div class="chips" id="chips" aria-label="Catégories"></div>
+        <div id="home-panel" class="home panel"></div>
+        <section class="panel category-card">
+            <div class="category-title">
+                <h2 id="current-folder-title">Tous les éléments</h2>
+                <div class="category-controls"><select id="sort-select" class="field" aria-label="Trier" onchange="setSort(this.value)"><option value="manual">Ordre d'ajout</option><option value="az">Nom (A–Z)</option><option value="fav">Favoris d'abord</option></select><select id="column-select" class="field" aria-label="Nombre de colonnes" onchange="changeColumns(this.value)">
+                    <option value="5">5 colonnes</option><option value="4">4 colonnes</option><option value="3" selected>3 colonnes</option><option value="2">2 colonnes</option><option value="1">1 colonne</option>
+                </select><div class="seg" role="group" aria-label="Affichage"><button data-v="grid" onclick="setView('grid')" aria-label="Grille" title="Grille"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></button><button data-v="list" onclick="setView('list')" aria-label="Liste" title="Liste"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></button></div></div>
+            </div>
+            <div class="columns-container" id="cards-container"></div>
+        </section>
+        <footer class="legal-links">
+            <button class="link-btn" onclick="openLegal('privacy')">Politique de confidentialité</button>
+            <button class="link-btn" onclick="openLegal('terms')">Conditions d'utilisation</button>
+        </footer>
+    </div>
+</div>
+
+<!-- MODALE : AJOUTER / ÉDITER UN LIEN -->
+    <div class="modal-overlay" id="add-modal" onclick="closeModalOnOverlay(event)">
+        <div class="panel modal-card" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3 id="modal-title-text">Modifier la ressource</h3>
+                <button class="btn" style="padding: 4px 10px;" onclick="closeModal()"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+            
+            <input type="hidden" id="editing-link-id" value="">
+
+            <div class="modal-form-group">
+                <label for="new-link-title">Nom de la ressource</label>
+                <input type="text" id="new-link-title" class="field" placeholder="ex: X (Twitter) / LinkedIn">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="new-link-url">Lien / URL</label>
+                <input type="text" id="new-link-url" class="field" placeholder="ex: https://linkedin.com">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="new-link-icon">Icône (URL d'image, facultatif)</label>
+                <input type="text" id="new-link-icon" class="field" placeholder="https://… (sinon l'initiale est utilisée)">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="new-link-desc">Description (optionnelle)</label>
+                <input type="text" id="new-link-desc" class="field" placeholder="Description de l'outil ou profil cible...">
+            </div>
+
+            <div class="modal-form-group">
+                <label for="new-link-folder">Catégorie / Dossier</label>
+                <select id="new-link-folder" class="field"></select>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModal()">Annuler</button>
+                <button class="btn btn-primary" onclick="saveLink()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="legal-modal" onclick="if(event.target===this)closeLegal()">
+        <div class="panel modal-card legal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+            <div class="modal-header"><h3 id="legal-title"></h3><button class="btn" onclick="closeLegal()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div id="legal-body"></div>
+        </div>
+    </div>
+
+<nav class="bottom-nav" aria-label="Navigation principale">
+        <button data-nav="all" onclick="selectFolder('all')"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span>Tous</span></button>
+        <button data-nav="fav" onclick="selectFolder('fav')"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span>Favoris</span></button>
+        <button onclick="toggleSidebar()"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><span>Catégories</span></button>
+        <button onclick="openAddModal()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Ajouter</span></button>
+    </nav>
+    
+    <div class="modal-overlay" id="notes-modal" onclick="if(event.target===this)closeNotes()">
+        <div class="panel modal-card wide" id="notes-card" role="dialog" aria-modal="true" aria-label="Bloc-notes">
+            <aside class="split-list">
+                <div class="split-head"><strong>Bloc-notes</strong><div class="row-gap"><button class="btn btn-sm btn-primary" onclick="newNote()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Note</button><button class="btn btn-sm" onclick="newNote(true)" title="Modèle d'enquête">Modèle</button></div></div>
+                <input type="search" id="notes-search" class="field" placeholder="Rechercher dans les notes…" aria-label="Rechercher dans les notes" oninput="renderNoteList()">
+                <div class="split-items" id="notes-list"></div>
+            </aside>
+            <section class="split-detail">
+                <div class="split-head"><button class="btn btn-sm btn-icon only-mobile" onclick="backToList('notes-card')" aria-label="Retour à la liste"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><span id="note-meta" class="muted-sm"></span>
+                    <div class="row-gap"><button class="btn btn-sm btn-icon" id="note-pin" onclick="pinNote()" title="Épingler" aria-label="Épingler"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></button><button class="btn btn-sm btn-icon" onclick="copyNote()" title="Copier" aria-label="Copier"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button><button class="btn btn-sm btn-icon" onclick="downloadNote()" title="Télécharger (.md)" aria-label="Télécharger"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></button><button class="btn btn-sm btn-icon" onclick="deleteNote()" title="Supprimer" aria-label="Supprimer"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button><button class="btn btn-sm btn-icon" onclick="closeNotes()" title="Fermer" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
+                <input id="note-title" class="field note-title" placeholder="Titre" aria-label="Titre de la note" oninput="onNoteInput()" autocomplete="off">
+                <textarea id="note-body" class="field note-body" placeholder="Pseudos, e-mails, IP, faits relevés…" aria-label="Contenu de la note" oninput="onNoteInput()"></textarea>
+            </section>
+        </div>
+    </div>
+    <div class="modal-overlay" id="contacts-modal" onclick="if(event.target===this)closeContacts()">
+        <div class="panel modal-card wide" id="contacts-card" role="dialog" aria-modal="true" aria-label="Carnet d'adresses">
+            <aside class="split-list">
+                <div class="split-head"><strong>Carnet d'adresses</strong><button class="btn btn-sm btn-primary" onclick="editContact()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Contact</button></div>
+                <input type="search" id="contacts-search" class="field" placeholder="Nom, e-mail, étiquette…" aria-label="Rechercher un contact" oninput="renderContactList()">
+                <div class="split-items" id="contacts-list"></div>
+                <div class="split-foot"><button class="btn btn-sm" onclick="exportVcf()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>.vcf</button><button class="btn btn-sm" onclick="exportContactsCsv()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>.csv</button></div>
+            </aside>
+            <section class="split-detail" id="contact-pane"></section>
+        </div>
+    </div>
+    <div class="modal-overlay" id="tool-modal" onclick="if(event.target===this)closeTool()">
+        <div class="panel modal-card tool-card" role="dialog" aria-modal="true" aria-labelledby="tool-title">
+            <div class="modal-header"><h3 id="tool-title"></h3><button class="btn btn-icon" onclick="closeTool()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <p class="muted-sm" id="tool-desc"></p>
+            <div id="tool-fields"></div>
+            <div class="split-head"><strong>Résultat</strong><span id="tool-meta" class="muted-sm"></span><button class="btn btn-sm" onclick="copyToolOut()"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copier</button></div>
+            <pre id="tool-out" class="tool-out"></pre>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="folder-modal" onclick="if(event.target===this)closeFolderModal()">
+        <div class="panel modal-card" role="dialog" aria-modal="true" aria-labelledby="folder-title">
+            <div class="modal-header"><h3 id="folder-title"></h3><button class="btn btn-icon" onclick="closeFolderModal()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div class="modal-form-group"><label for="folder-name">Nom</label><input id="folder-name" class="field" maxlength="40" autocomplete="off" onkeydown="if(event.key==='Enter')saveFolderModal()"></div>
+            <div class="modal-form-group"><label>Icône</label><div id="folder-icons"></div></div>
+            <p class="form-error" id="folder-error" role="alert"></p>
+            <div class="modal-actions"><button class="btn" onclick="closeFolderModal()">Annuler</button><button class="btn btn-primary" onclick="saveFolderModal()">Enregistrer</button></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="delcat-modal" onclick="if(event.target===this)closeDelCat()">
+        <div class="panel modal-card small" role="dialog" aria-modal="true" aria-labelledby="delcat-title">
+            <div class="modal-header"><h3 id="delcat-title">Supprimer la catégorie</h3><button class="btn btn-icon" onclick="closeDelCat()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <p id="delcat-msg"></p>
+            <div class="modal-form-group" id="delcat-move"><label for="delcat-target">Déplacer les éléments vers</label><select id="delcat-target" class="field"></select></div>
+            <div class="modal-actions"><button class="btn" onclick="closeDelCat()">Annuler</button><button class="btn btn-danger" onclick="confirmDeleteFolder()">Supprimer</button></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="confirm-modal" onclick="if(event.target===this)answerConfirm(false)">
+        <div class="panel modal-card small" role="alertdialog" aria-modal="true" aria-labelledby="confirm-msg">
+            <p id="confirm-msg"></p>
+            <div class="modal-actions"><button class="btn" onclick="answerConfirm(false)">Annuler</button><button class="btn btn-primary" id="confirm-ok" onclick="answerConfirm(true)">Confirmer</button></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="home-modal" onclick="if(event.target===this)closeHome()">
+        <div class="panel modal-card" role="dialog" aria-modal="true" aria-labelledby="home-title">
+            <div class="modal-header"><h3 id="home-title">Personnaliser l'accueil</h3><button class="btn btn-icon" onclick="closeHome()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div class="modal-form-group"><label for="hs-title">Titre</label><input id="hs-title" class="field" maxlength="80" autocomplete="off"></div>
+            <div class="modal-form-group"><label for="hs-subtitle">Sous-titre</label><input id="hs-subtitle" class="field" maxlength="160" autocomplete="off"></div>
+            <div class="modal-form-group"><label for="hs-name">Prénom (pour la salutation)</label><input id="hs-name" class="field" maxlength="40" autocomplete="off"></div>
+            <div class="modal-form-group"><label for="hs-start">Page affichée au démarrage</label><select id="hs-start" class="field"></select></div>
+            <div id="hs-blocks" class="hs-blocks"></div>
+            <div class="modal-actions"><button class="btn" onclick="resetHome()">Réinitialiser</button><button class="btn" onclick="closeHome()">Annuler</button><button class="btn btn-primary" onclick="saveHome()">Enregistrer</button></div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="tasks-modal" onclick="if(event.target===this)closeTasks()">
+        <div class="panel modal-card tool-card" role="dialog" aria-modal="true" aria-labelledby="tasks-title">
+            <div class="modal-header"><h3 id="tasks-title">Tâches</h3><button class="btn btn-icon" onclick="closeTasks()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div class="task-add">
+                <input id="task-text" class="field" placeholder="Nouvelle tâche…" maxlength="200" aria-label="Nouvelle tâche" autocomplete="off" onkeydown="if(event.key==='Enter')addTask()">
+                <select id="task-prio" class="field" aria-label="Priorité"><option value="0">Normale</option><option value="1">Haute</option><option value="2">Urgente</option></select>
+                <input id="task-due" type="date" class="field" aria-label="Échéance">
+                <button class="btn btn-primary" onclick="addTask()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter</button>
+            </div>
+            <div class="tabs" role="group" aria-label="Filtre"><button data-f="open" onclick="setTaskFilter('open')">À faire</button><button data-f="done" onclick="setTaskFilter('done')">Terminées</button><button data-f="all" onclick="setTaskFilter('all')">Toutes</button></div>
+            <div id="task-list"></div>
+            <div class="split-head"><span class="muted-sm" id="task-meta"></span><button class="btn btn-sm" onclick="clearDoneTasks()">Supprimer les terminées</button></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="timeline-modal" onclick="if(event.target===this)closeTimeline()">
+        <div class="panel modal-card tool-card" role="dialog" aria-modal="true" aria-labelledby="timeline-title">
+            <div class="modal-header"><h3 id="timeline-title">Chronologie</h3><button class="btn btn-icon" onclick="closeTimeline()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <p class="muted-sm">Consignez les événements datés d'une enquête, avec leur source.</p>
+            <div class="cform">
+                <div class="modal-form-group"><label for="tl-date">Date</label><input id="tl-date" type="date" class="field"></div>
+                <div class="modal-form-group"><label for="tl-time">Heure (facultatif)</label><input id="tl-time" type="time" class="field"></div>
+                <div class="modal-form-group full"><label for="tl-title">Événement</label><input id="tl-title" class="field" maxlength="200" autocomplete="off"></div>
+                <div class="modal-form-group full"><label for="tl-src">Source (URL ou référence)</label><input id="tl-src" class="field" maxlength="300" autocomplete="off"></div>
+                <div class="modal-form-group full"><label for="tl-detail">Détails</label><textarea id="tl-detail" class="field" rows="2"></textarea></div>
+            </div>
+            <div class="modal-actions"><button class="btn" id="tl-cancel" style="display:none" onclick="resetTlForm()">Annuler la modification</button><button class="btn btn-primary" id="tl-save" onclick="saveEvent()">Ajouter</button></div>
+            <div class="split-head"><strong>Événements</strong><div class="row-gap"><button class="btn btn-sm" onclick="copyTimeline()"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copier</button><button class="btn btn-sm" onclick="downloadTimeline()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>.md</button></div></div>
+            <div id="tl-list"></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="snips-modal" onclick="if(event.target===this)closeSnips()">
+        <div class="panel modal-card tool-card" role="dialog" aria-modal="true" aria-labelledby="snips-title">
+            <div class="modal-header"><h3 id="snips-title">Extraits</h3><button class="btn btn-icon" onclick="closeSnips()" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <p class="muted-sm">Textes réutilisables : modèles de message, requêtes, formules, procédures.</p>
+            <div class="modal-form-group"><label for="sn-title">Titre</label><input id="sn-title" class="field" maxlength="120" autocomplete="off"></div>
+            <div class="modal-form-group"><label for="sn-body">Contenu</label><textarea id="sn-body" class="field" rows="4"></textarea></div>
+            <div class="modal-actions"><button class="btn" id="sn-cancel" style="display:none" onclick="resetSnipForm()">Annuler la modification</button><button class="btn btn-primary" id="sn-save" onclick="saveSnip()">Ajouter</button></div>
+            <input type="search" id="sn-search" class="field" placeholder="Rechercher un extrait…" aria-label="Rechercher un extrait" oninput="renderSnips()">
+            <div id="snip-list"></div>
+        </div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-overlay" id="icon-modal" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="panel modal-card" role="dialog" aria-modal="true" aria-label="Choisir une icône">
+            <div class="modal-header"><h3>Choisir une icône</h3><button class="btn" onclick="$('icon-modal').classList.remove('open')" aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div id="icon-grid"></div>
+        </div>
+    </div>
+    <script id="embedded-data">
+        window.INITIAL_FOLDERS = [
+          {
+                    "name": "Outils et utilitaires",
+                    "icon": "wrench"
+          },
+          {
+                    "name": "IA & Outils",
+                    "icon": "bot"
+          },
+          {
+                    "name": "OSINT",
+                    "icon": "eye"
+          },
+          {
+                    "name": "Réseaux & IP",
+                    "icon": "globe"
+          }
+];
+        window.INITIAL_LINKS = [
+          {
+                    "id": 100,
+                    "title": "Carnet d'adresses",
+                    "url": "#",
+                    "domain": "utilitaire.local",
+                    "description": "Contacts, coordonnées et profils : recherche, export vCard et CSV.",
+                    "category": "Outils et utilitaires",
+                    "favorite": true,
+                    "customIcon": "book",
+                    "isContactTool": true
+          },
+          {
+                    "id": 16,
+                    "title": "Epieos",
+                    "url": "https://epieos.com",
+                    "domain": "epieos.com",
+                    "description": "Recherche et investigation par adresse email ou nom d'utilisateur.",
+                    "category": "OSINT",
+                    "favorite": true,
+                    "customIcon": ""
+          },
+          {
+                    "id": 2,
+                    "title": "WhatsMyName.me",
+                    "url": "https://whatsmyname.me",
+                    "domain": "whatsmyname.me",
+                    "description": "Vérification de pseudos.",
+                    "category": "OSINT",
+                    "favorite": true,
+                    "customIcon": ""
+          },
+          {
+                    "id": 3,
+                    "title": "WhatsMyName Web",
+                    "url": "https://whatsmyname.app",
+                    "domain": "whatsmyname.app",
+                    "description": "Version web de WhatsMyName.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 4,
+                    "title": "OSINT Framework",
+                    "url": "https://osintframework.com",
+                    "domain": "osintframework.com",
+                    "description": "Arborescence interactive de ressources d'investigation.",
+                    "category": "OSINT",
+                    "favorite": true,
+                    "customIcon": ""
+          },
+          {
+                    "id": 5,
+                    "title": "Shodan IP",
+                    "url": "https://shodan.io",
+                    "domain": "shodan.io",
+                    "description": "Moteur de recherche pour appareils connectés.",
+                    "category": "Réseaux & IP",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 6,
+                    "title": "GitHub Tout-osint",
+                    "url": "https://github.com",
+                    "domain": "github.com",
+                    "description": "Dépôts et outils OSINT sur GitHub.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 8,
+                    "title": "Outils OSINT",
+                    "url": "https://osintfr.com",
+                    "domain": "osintfr.com",
+                    "description": "Ressources et outils d'investigation francophones.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 9,
+                    "title": "OathNet Intelligence",
+                    "url": "https://oathnet.org",
+                    "domain": "oathnet.org",
+                    "description": "Plateforme de renseignement et OSINT.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 10,
+                    "title": "SeekNow Platform",
+                    "url": "https://see-know.ru",
+                    "domain": "see-know.ru",
+                    "description": "Recherche et indexation d'indices.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 11,
+                    "title": "Kerbes OSINT",
+                    "url": "https://kerbes.org",
+                    "domain": "kerbes.org",
+                    "description": "Outils et liens d'investigation.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 12,
+                    "title": "BrixHub",
+                    "url": "https://brixhub.ru",
+                    "domain": "brixhub.ru",
+                    "description": "Plateforme de ressources et liens utiles.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 13,
+                    "title": "Stryxx",
+                    "url": "https://stryxx.net",
+                    "domain": "stryxx.net",
+                    "description": "Outil de recherche et d'investigation.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 14,
+                    "title": "Localiser IP",
+                    "url": "https://trouver-ip.com",
+                    "domain": "trouver-ip.com",
+                    "description": "Outil de géolocalisation d'adresses IP.",
+                    "category": "Réseaux & IP",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 15,
+                    "title": "Marine Data",
+                    "url": "https://github.io",
+                    "domain": "github.io",
+                    "description": "Données maritimes et traçage.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1788716527499,
+                    "title": "Venice AI Uncensored",
+                    "url": "https://venice.ai/chat/",
+                    "domain": "venice.ai",
+                    "description": "Une IA sans censure",
+                    "category": "IA & Outils",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791120938676,
+                    "title": "Astral Searcher",
+                    "url": "https://astralsearcher.org",
+                    "domain": "astralsearcher.org",
+                    "description": "osent recherche simplifié",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791120980122,
+                    "title": "CSINT tool",
+                    "url": "https://www.csint.tools",
+                    "domain": "www.csint.tools",
+                    "description": "Intelligence plateforme",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791121227515,
+                    "title": "Intelligence X",
+                    "url": "https://intelx.io",
+                    "domain": "intelx.io",
+                    "description": "Osint recherche nom prénom et autres",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791121227516,
+                    "title": "Google Images",
+                    "url": "https://images.google.fr",
+                    "domain": "images.google.fr",
+                    "description": "Recherche d'images et recherche visuelle.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791121227517,
+                    "title": "OSINT.ly",
+                    "url": "https://osint.ly/?srsltid=AY6E9638ye-HdOFbaAgc7QGt65xV-Jqx6Rua7X_HtGLkhzEtCgTVySvZ",
+                    "domain": "osint.ly",
+                    "description": "Outils et ressources d'investigation OSINT.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          },
+          {
+                    "id": 1791121227518,
+                    "title": "MultiSearch",
+                    "url": "https://multisearch.st",
+                    "domain": "multisearch.st",
+                    "description": "Recherche multi-sources.",
+                    "category": "OSINT",
+                    "favorite": false,
+                    "customIcon": ""
+          }
+];
+        window.TARGET_NOTES_DATA = "";
+                </script>
+<script>
+const STORAGE_KEY = 'osint-dashboard-v23';
+        let folders = window.INITIAL_FOLDERS;
+        let linksData = window.INITIAL_LINKS;
+        let activeFolder = 'all';
+        let searchQuery = '';
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    folders,
+                    linksData,
+                    notes: window.TARGET_NOTES_DATA || '',
+                    theme: document.documentElement.getAttribute('data-theme') || 'dark',
+                    sidebarMinimized: document.body.classList.contains('sidebar-minimized'),
+                    columns: getComputedStyle(document.documentElement).getPropertyValue('--columns-count').trim()
+                }));
+            } catch (e) { console.warn('Impossible de sauvegarder les données locales.', e); }
+        }
+
+
+
+        
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.menu-dots-btn') && !e.target.closest('.folder-dropdown-menu') && !e.target.closest('.card-dropdown-menu')) {
+                closeAllMenus();
+            }
+        });
+
+        function changeColumns(count) {
+            document.documentElement.style.setProperty('--columns-count', count);
+            saveState();
+        }
+
+
+
+
+
+
+        function openAddModal() {
+            if (folders.length === 0) {
+                toast('Créez d\'abord une catégorie.'); openFolderModal('add');
+                return;
+            }
+
+            document.getElementById('editing-link-id').value = '';
+            document.getElementById('modal-title-text').innerText = "Ajouter un site";
+            document.getElementById('new-link-title').value = '';
+            document.getElementById('new-link-url').value = '';
+            document.getElementById('new-link-icon').value = '';
+            document.getElementById('new-link-desc').value = '';
+            
+            updateCategorySelectOptions();
+            document.getElementById('add-modal').classList.add('open');
+        }
+
+        function openEditModal(id) {
+            closeAllMenus();
+            const item = linksData.find(l => l.id === id);
+            if (!item) return;
+
+            document.getElementById('editing-link-id').value = item.id;
+            document.getElementById('modal-title-text').innerText = "Modifier la ressource";
+            document.getElementById('new-link-title').value = item.title;
+            document.getElementById('new-link-url').value = item.url;
+            document.getElementById('new-link-icon').value = item.customIcon || '';
+            document.getElementById('new-link-desc').value = item.description || '';
+            
+            updateCategorySelectOptions(item.category);
+            document.getElementById('add-modal').classList.add('open');
+        }
+
+        function updateCategorySelectOptions(selectedCat = '') {
+            const selectFolderElem = document.getElementById('new-link-folder');
+            selectFolderElem.innerHTML = '';
+            folders.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f.name;
+                opt.innerText = f.name;
+                selectFolderElem.appendChild(opt);
+            });
+            if (selectedCat && folders.some(f => f.name === selectedCat)) {
+                selectFolderElem.value = selectedCat;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('add-modal').classList.remove('open');
+        }
+
+        function closeModalOnOverlay(e) {
+            if (e.target.id === 'add-modal') closeModal();
+        }
+
+
+
+
+
+
+
+
+
+
+        function clearSearch() {
+            document.getElementById('search-bar').value = '';
+            searchQuery = '';
+            document.getElementById('clear-search').style.display = 'none';
+            renderCards();
+        }
+
+
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>'"]/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[char]));
+        }
+
+
+
+
+
+
+    
+        const $ = id => document.getElementById(id);
+        const isMobile = () => matchMedia('(max-width:900px)').matches;
+        const isImg = v => /^(https?:|data:image\/)/i.test(v || '');
+
+        function safeUrl(u) {
+            u = String(u || '').trim();
+            if (!u || u === '#') return '#';
+            if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+            try { const p = new URL(u); return /^https?:$/.test(p.protocol) ? p.href : '#'; } catch (e) { return '#'; }
+        }
+
+        function loadState() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+                if (!saved) return;
+                if (Array.isArray(saved.folders)) folders = saved.folders;
+                if (Array.isArray(saved.linksData)) {
+                    linksData = saved.linksData;
+                    let changed = false;
+                    // Met à jour BrixHub si l'ancien .to est encore enregistré dans le navigateur
+                    linksData.forEach(l => {
+                        if (l.id === 12 || l.domain === 'brixhub.to') {
+                            l.url = 'https://brixhub.ru';
+                            l.domain = 'brixhub.ru';
+                            changed = true;
+                        }
+                    });
+                    // Ajoute les nouveaux sites de INITIAL_LINKS s'ils ne sont pas encore dans le localStorage
+                    (window.INITIAL_LINKS || []).forEach(initItem => {
+                        const exists = linksData.some(l => l.id === initItem.id || l.domain === initItem.domain);
+                        if (!exists) {
+                            linksData.push({ ...initItem });
+                            changed = true;
+                        }
+                    });
+                    if (changed) saveState();
+                }
+                window.TARGET_NOTES_DATA = saved.notes || '';
+                if (saved.sidebarMinimized) document.body.classList.add('sidebar-minimized');
+            } catch (e) { console.warn('Données locales invalides, données par défaut utilisées.', e); }
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify({ folders, linksData, notesList: notes, contacts, home, tasks, timeline: events, snippets: snips }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'osint-workspace-export.json';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        async function deleteAllData() {
+            if (!(await uiConfirm('Supprimer définitivement toutes les données enregistrées dans ce navigateur (liens, catégories, contacts, notes) ?', 'Tout supprimer', true))) return;
+            [STORAGE_KEY, 'osint-notes-v1', 'osint-contacts-v1', 'osint-tools-v1', 'osint-prefs-v1', 'osint-home-v1', 'osint-tasks-v1', 'osint-timeline-v1', 'osint-snippets-v1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+            location.reload();
+        }
+
+        const LEGAL = {
+            privacy: { title: 'Politique de confidentialité', html: `
+                <p>Dernière mise à jour : 28 novembre 2026.</p>
+                <h4>1. Éditeur</h4><p>[Nom de l'éditeur] — contact : [adresse e-mail].</p>
+                <h4>2. Données concernées</h4><p>Les liens, catégories, notes et fiches contact que vous saisissez. Elles sont enregistrées uniquement dans le stockage local (localStorage) de votre navigateur. Aucune donnée n'est envoyée à un serveur de l'éditeur. Il n'y a ni compte, ni cookie, ni outil de mesure d'audience, ni publicité.</p>
+                <h4>3. Services tiers</h4><p>L'application ne charge ni police, ni script, ni favicon externes. Les icônes personnalisées définies par URL sont chargées depuis l'adresse que vous indiquez : le serveur concerné peut voir votre adresse IP. Les sites ouverts depuis vos liens (ou depuis le générateur de requêtes) appliquent leur propre politique. Les outils intégrés et le carnet d'adresses fonctionnent localement : les textes saisis ne sont envoyés nulle part.</p>
+                <h4>4. Données de tiers</h4><p>Les fiches contact peuvent contenir des données personnelles de tiers (nom, téléphone, adresse, date de naissance, immatriculation, adresse IP). Vous êtes responsable de leur licéité au regard du RGPD : finalité légitime, minimisation, durée limitée et, hors usage strictement personnel, information des personnes concernées.</p>
+                <h4>5. Conservation et sécurité</h4><p>Les données sont conservées jusqu'à leur suppression par vos soins ou l'effacement des données du site dans votre navigateur. Elles ne sont pas chiffrées : toute personne ayant accès à votre session peut les lire. Évitez d'y stocker des données sensibles sur un appareil partagé.</p>
+                <h4>6. Vos droits</h4><p>Vous pouvez à tout moment exporter ou supprimer vos données ci-dessous. Pour toute question, contactez l'éditeur ; vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+                <p class="legal-actions"><button class="btn" onclick="exportData()">Exporter mes données</button> <button class="btn btn-danger" onclick="deleteAllData()">Supprimer mes données</button></p>` },
+            terms: { title: "Conditions d'utilisation", html: `
+                <p>Dernière mise à jour : 28 novembre 2026.</p>
+                <h4>1. Objet</h4><p>Cet outil organise des liens, notes et fiches de contact pour la recherche d'informations en sources ouvertes. Il est fourni gratuitement et en l'état.</p>
+                <h4>2. Usage licite</h4><p>Vous vous engagez à n'utiliser l'outil qu'à des fins légales et à respecter le droit applicable (protection des données, vie privée, propriété intellectuelle) ainsi que les conditions des sites tiers que vous consultez.</p>
+                <h4>3. Usages interdits</h4><p>Harcèlement, surveillance ou traque de personnes, usurpation d'identité, intrusion dans un système, collecte illicite de données et toute activité portant atteinte aux droits d'autrui.</p>
+                <h4>4. Contenus saisis</h4><p>Vous êtes seul responsable des informations que vous enregistrez, en particulier celles concernant des tiers.</p>
+                <h4>5. Liens externes</h4><p>L'éditeur n'est pas responsable du contenu, de la disponibilité ou des pratiques des sites vers lesquels pointent les liens.</p>
+                <h4>6. Responsabilité</h4><p>Dans les limites permises par la loi, l'éditeur ne garantit pas l'absence d'erreur ou d'interruption et n'est pas responsable des pertes de données ni des usages faits de l'outil. Pensez à exporter vos données régulièrement.</p>
+                <h4>7. Évolution et droit applicable</h4><p>Ces conditions peuvent être modifiées ; la version affichée fait foi. Elles sont soumises au droit français.</p>` }
+        };
+        function openLegal(k) { $('legal-title').textContent = LEGAL[k].title; $('legal-body').innerHTML = LEGAL[k].html; $('legal-modal').classList.add('open'); }
+        function closeLegal() { $('legal-modal').classList.remove('open'); }
+
+        function toggleSidebar() {
+            if (isMobile()) { document.body.classList.toggle('nav-open'); return; }
+            document.body.classList.toggle('sidebar-minimized');
+            updateSidebarBtn(); saveState();
+        }
+        function toggleTheme() {
+            const r = document.documentElement;
+            r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+            updateThemeBtn(); saveState();
+        }
+
+        function closeAllMenus() { document.querySelectorAll('.folder-dropdown-menu, .card-dropdown-menu').forEach(m => m.remove()); }
+        function placeMenu(menu, anchor) {
+            const r = anchor.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+            menu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+            menu.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px';
+        }
+        function toggleCardMenu(event, id) {
+            event.stopPropagation(); closeAllMenus();
+            const menu = document.createElement('div');
+            menu.className = 'card-dropdown-menu show';
+            menu.innerHTML = `<button class="dropdown-item" onclick="openEditModal(${id})">${IC('edit')}Modifier</button><button class="dropdown-item danger" onclick="deleteLink(${id})">${IC('trash')}Supprimer</button>`;
+            document.body.appendChild(menu); placeMenu(menu, event.currentTarget);
+        }
+
+        let _noteTimer, _searchTimer;
+        function handleSearch() {
+            clearTimeout(_searchTimer);
+            _searchTimer = setTimeout(() => {
+                searchQuery = $('search-bar').value.trim().toLowerCase();
+                $('clear-search').style.display = searchQuery ? 'flex' : 'none';
+                renderCards();
+            }, 120);
+        }
+        function selectFolder(f) {
+            activeFolder = f; renderFolders(); renderCards();
+            if (isMobile()) document.body.classList.remove('nav-open');
+        }
+
+        function saveLink() {
+            const id = $('editing-link-id').value, title = $('new-link-title').value.trim(), url = $('new-link-url').value.trim();
+            const icon = $('new-link-icon').value.trim(), desc = $('new-link-desc').value.trim(), folder = $('new-link-folder').value;
+            if (!title || !url) { toast("Le titre et l'URL sont requis."); return; }
+            const safe = safeUrl(url);
+            if (safe === '#' && url !== '#') { toast('URL invalide : seuls les liens http et https sont acceptés.'); return; }
+            const item = id ? linksData.find(l => String(l.id) === id) : null;
+            const domain = safe === '#' ? ((item && item.domain) || 'lien.local') : new URL(safe).hostname;
+            const fields = { title, url: safe, domain, description: desc, category: folder, customIcon: toKey(icon) };
+            if (item) Object.assign(item, fields); else linksData.push({ id: Date.now(), favorite: false, ...fields });
+            closeModal(); renderFolders(); renderCards(); saveState();
+        }
+
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            
+            const cols = getComputedStyle(document.documentElement).getPropertyValue('--columns-count').trim();
+            const sel = $('column-select');
+            if ([...sel.options].some(o => o.value === cols)) sel.value = cols;
+            updateThemeBtn(); updateSidebarBtn();
+            ['global-nav-list', 'folder-list'].forEach(id => {
+                $(id).addEventListener('click', e => {
+                    const li = e.target.closest('.folder-item');
+                    if (li && !e.target.closest('.folder-menu-btn')) selectFolder(li.dataset.folder);
+                });
+                $(id).addEventListener('keydown', e => {
+                    if (e.key === 'Enter' && e.target.classList.contains('folder-item')) selectFolder(e.target.dataset.folder);
+                });
+            });
+            document.addEventListener('keydown', e => {
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('search-bar').focus(); }
+                if (e.key === 'Escape') { closeModal(); closeLegal(); closeAllMenus(); document.body.classList.remove('nav-open'); }
+            });
+            addEventListener('resize', closeAllMenus);
+            document.querySelector('.main-wrapper').addEventListener('scroll', closeAllMenus, { passive: true });
+            renderFolders(); renderCards();
+        });
+
+
+        const IC = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+        const ICON_KEYS = ['folder','wrench','bot','eye','globe','shield','book','user','mail','pin','code','note','link','star'];
+        const EMO = {'📁':'folder','📂':'folder','🧰':'wrench','🤖':'bot','🕵️':'eye','🕵':'eye','📡':'globe','📒':'book','👤':'user','🔗':'link','⭐':'star'};
+        function toKey(v) { v = String(v || '').trim(); if (!v) return ''; return (isImg(v) || ICON_KEYS.includes(v)) ? v : (EMO[v] || ''); }
+        function iconOf(v, fb) {
+            v = toKey(v);
+            if (isImg(v)) return `<img class="ico" src="${escapeHtml(v)}" alt="" referrerpolicy="no-referrer">`;
+            return IC(v || fb);
+        }
+        const folderIcon = icon => iconOf(icon, 'folder');
+
+        let viewMode = 'grid', sortMode = 'manual';
+        try { Object.assign(window, (p => ({ viewMode: p.viewMode || 'grid', sortMode: p.sortMode || 'manual' }))(JSON.parse(localStorage.getItem('osint-prefs-v1') || '{}'))); } catch (e) {}
+        const savePrefs = () => { try { localStorage.setItem('osint-prefs-v1', JSON.stringify({ viewMode, sortMode })); } catch (e) {} };
+        function applyView() {
+            $('cards-container').classList.toggle('list', viewMode === 'list');
+            document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === viewMode));
+            $('sort-select').value = sortMode;
+        }
+        function setView(v) { viewMode = v; savePrefs(); applyView(); }
+        function setSort(v) { sortMode = v; savePrefs(); renderCards(); }
+
+        let _toast;
+        function toast(msg, label, fn) {
+            const t = $('toast');
+            t.innerHTML = `<span>${escapeHtml(msg)}</span>${label ? `<button class="toast-btn" id="toast-act">${escapeHtml(label)}</button>` : ''}`;
+            t.classList.add('show');
+            if (fn) $('toast-act').onclick = () => { fn(); t.classList.remove('show'); };
+            clearTimeout(_toast); _toast = setTimeout(() => t.classList.remove('show'), 5000);
+        }
+
+        function updateSidebarBtn() {
+            const b = $('sidebar-toggle'); if (!b) return;
+            const m = document.body.classList.contains('sidebar-minimized');
+            b.innerHTML = IC(m ? 'right' : 'left');
+            b.title = m ? 'Ouvrir la barre latérale' : 'Réduire la barre latérale';
+            b.setAttribute('aria-label', b.title);
+        }
+        function updateThemeBtn() {
+            const d = document.documentElement.dataset.theme === 'dark';
+            $('theme-btn').innerHTML = IC(d ? 'sun' : 'moon') + (d ? 'Clair' : 'Sombre');
+        }
+
+        function toggleFavorite(id, event) {
+            if (event) event.stopPropagation();
+            const item = linksData.find(l => l.id === id);
+            if (item) { item.favorite = !item.favorite; renderFolders(); renderCards(); saveState(); }
+        }
+        function deleteLink(id) {
+            closeAllMenus();
+            const idx = linksData.findIndex(l => l.id === id);
+            if (idx < 0) return;
+            const [item] = linksData.splice(idx, 1);
+            renderFolders(); renderCards(); saveState();
+            toast('Lien supprimé', 'Annuler', () => { linksData.splice(idx, 0, item); renderFolders(); renderCards(); saveState(); });
+        }
+        function copyLink(id) {
+            const item = linksData.find(l => l.id === id); if (!item) return;
+            const url = safeUrl(item.url);
+            (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Lien copié'), () => toast('Copie impossible dans ce navigateur'));
+        }
+
+        function importData(input) {
+            const file = input.files && input.files[0]; input.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+                try {
+                    const d = JSON.parse(reader.result);
+                    const f = (Array.isArray(d.folders) ? d.folders : []).filter(x => x && typeof x.name === 'string' && x.name.trim());
+                    const l = (Array.isArray(d.linksData) ? d.linksData : []).filter(x => x && x.title);
+                    if (!f.length && !l.length) throw new Error('vide');
+                    if (!(await uiConfirm(`Remplacer les données actuelles par ce fichier (${f.length} catégorie(s), ${l.length} élément(s)) ?`, 'Remplacer', true))) return;
+                    folders = f.map(x => ({ name: String(x.name).trim(), icon: toKey(x.icon) || 'folder' }));
+                    linksData = l.map((x, n) => ({ id: Number(x.id) || Date.now() + n, title: String(x.title), url: safeUrl(x.url), domain: String(x.domain || 'lien.local'), description: String(x.description || ''), category: String(x.category || ''), favorite: !!x.favorite, customIcon: toKey(x.customIcon), isContactTool: !!x.isContactTool, toolId: x.toolId ? String(x.toolId) : undefined }));
+                    importNotesContacts(d);
+                    activeFolder = 'all'; renderFolders(); renderCards(); saveState(); toast('Données importées');
+                } catch (e) { toast('Fichier invalide : export JSON attendu'); }
+            };
+            reader.readAsText(file);
+        }
+
+        let _pick;
+        function pickIcon(cb) {
+            _pick = cb;
+            $('icon-grid').innerHTML = ICON_KEYS.map(k => `<button class="icon-opt" data-k="${k}" aria-label="${k}" title="${k}">${IC(k)}</button>`).join('');
+            $('icon-modal').classList.add('open');
+        }
+
+        function renderFolders() {
+            const row = (key, icon, label, count, extra = '') => `<li class="folder-item${activeFolder === key ? ' active' : ''}" tabindex="0" role="button" data-folder="${escapeHtml(key)}"><div class="folder-left"><span class="folder-icon">${icon}</span><span class="folder-label">${escapeHtml(label)}</span></div><div class="folder-right"><span class="folder-count">${count}</span>${extra}</div></li>`;
+            $('global-nav-list').innerHTML = row('all', IC('grid'), 'Tous les éléments', linksData.length) + row('fav', IC('star'), 'Favoris', linksData.filter(l => l.favorite).length);
+            $('folder-list').innerHTML = folders.map((f, i) => row(f.name, folderIcon(f.icon), f.name, linksData.filter(l => l.category === f.name).length,
+                `<button class="folder-menu-btn" aria-label="Options de la catégorie" onclick="toggleFolderMenu(event, ${i})">${IC('more')}</button>`)).join('');
+        }
+
+        function cardHtml(i) {
+            const id = Number(i.id), url = safeUrl(i.url), ext = url !== '#', desc = i.description || '', ck = toKey(i.customIcon);
+            const tile = ck ? iconOf(ck, 'link') : escapeHtml((i.title || '?').trim().charAt(0).toUpperCase());
+            const link = `href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"`;
+            return `<article class="item-card">
+                <div class="item-top-actions">
+                    <button class="star-btn${i.favorite ? ' active' : ''}" aria-label="${i.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}" onclick="toggleFavorite(${id}, event)">${IC('star')}</button>
+                    <button class="menu-dots-btn" aria-label="Options" onclick="toggleCardMenu(event, ${id})">${IC('more')}</button>
+                </div>
+                <div class="item-header">
+                    <div class="item-icon-wrapper">${tile}</div>
+                    <div class="item-info"><div class="item-title">${escapeHtml(i.title)}</div>${ext ? `<a ${link} class="item-url-text">${escapeHtml(i.domain)}</a>` : `<span class="item-url-text">${escapeHtml(i.domain || '')}</span>`}</div>
+                </div>
+                <div class="item-desc" title="${escapeHtml(desc)}">${escapeHtml(desc)}</div>
+                <div class="item-footer"><span class="item-badge">${escapeHtml(i.category)}</span><div class="item-actions">${ext ? `<button class="btn btn-sm btn-icon" title="Copier le lien" aria-label="Copier le lien" onclick="copyLink(${id})">${IC('copy')}</button>` : ''}${i.isContactTool ? `<button class="btn btn-primary btn-sm" onclick="openContacts()">${IC('book')}Ouvrir</button>` : (i.toolId && TOOLS[i.toolId]) ? `<button class="btn btn-primary btn-sm" onclick="openTool('${String(i.toolId).replace(/[^\w-]/g, '')}')">Ouvrir</button>` : ext ? `<a class="btn btn-sm" ${link}>Visiter${IC('ext')}</a>` : ''}</div></div>
+            </article>`;
+        }
+        function renderCards() {
+            const c = $('cards-container');
+            let list = linksData.filter(l => activeFolder === 'all' || (activeFolder === 'fav' ? l.favorite : l.category === activeFolder));
+            if (searchQuery) list = list.filter(l => [l.title, l.description, l.domain, l.category].some(v => String(v || '').toLowerCase().includes(searchQuery)));
+            if (sortMode === 'az') list = [...list].sort((a, b) => String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' }));
+            else if (sortMode === 'fav') list = [...list].sort((a, b) => (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
+            $('current-folder-title').textContent = (activeFolder === 'all' ? 'Tous les éléments' : activeFolder === 'fav' ? 'Favoris' : activeFolder) + ' · ' + list.length;
+            c.classList.toggle('enter', animateNext); animateNext = false;
+            c.innerHTML = list.length ? list.map((it, n) => cardHtml(it).replace('class="item-card"', `class="item-card" style="--n:${Math.min(n, 10)}"`)).join('') : `<p class="empty">${searchQuery ? 'Aucun résultat pour cette recherche.' : 'Aucun élément ici. Utilisez « Nouveau site » pour en ajouter.'}</p>`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            folders.forEach(f => { f.icon = toKey(f.icon) || 'folder'; });
+            linksData.forEach(l => { l.customIcon = toKey(l.customIcon); });
+            $('icon-grid').addEventListener('click', e => {
+                const b = e.target.closest('[data-k]'); if (!b) return;
+                const cb = _pick; $('icon-modal').classList.remove('open'); if (cb) cb(b.dataset.k);
+            });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') $('icon-modal').classList.remove('open'); });
+            applyView(); renderFolders(); renderCards();
+        });
+    
+        let animateNext = true;
+        function renderChips() {
+            const el = $('chips'); if (!el) return;
+            const c = (k, l) => `<button class="chip${activeFolder === k ? ' on' : ''}" data-folder="${escapeHtml(k)}">${escapeHtml(l)}</button>`;
+            el.innerHTML = c('all', 'Tous') + c('fav', 'Favoris') + folders.map(f => c(f.name, f.name)).join('') + '<button class="chip chip-add" onclick="openFolderModal(\'add\')" aria-label="Nouvelle catégorie">+ Catégorie</button>';
+            const on = el.querySelector('.on');
+            if (on && isMobile()) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2 });
+            document.querySelectorAll('.bottom-nav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === activeFolder));
+        }
+        const _rf = renderFolders;   renderFolders = function () { _rf(); renderChips(); };
+        const _sf = selectFolder;    selectFolder = function (f) { animateNext = true; _sf(f); };
+        const _ss = setSort;         setSort = function (v) { animateNext = true; _ss(v); };
+        const _ut = updateThemeBtn;  updateThemeBtn = function () { _ut(); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = document.documentElement.dataset.theme === 'dark' ? '#121416' : '#f4f5f6'; };
+        const _tt = toggleTheme;     toggleTheme = function () { const r = document.documentElement; r.classList.add('theme-anim'); _tt(); setTimeout(() => r.classList.remove('theme-anim'), 350); };
+        const _tf = toggleFavorite;  toggleFavorite = function (id, e) {
+            _tf(id, e);
+            const it = linksData.find(l => l.id === id), b = document.querySelector(`.star-btn[onclick^="toggleFavorite(${id},"]`);
+            if (it && it.favorite && b) b.classList.add('pop');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b && b.dataset.folder !== undefined) selectFolder(b.dataset.folder); });
+            let sx = 0, sy = 0, st = 0;
+            document.addEventListener('touchstart', e => { const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now(); }, { passive: true });
+            document.addEventListener('touchend', e => {
+                if (!isMobile()) return;
+                const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+                if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * .6 || Date.now() - st > 600) return;
+                const open = document.body.classList.contains('nav-open');
+                if (dx < 0 && open) document.body.classList.remove('nav-open');
+                else if (dx > 0 && !open && sx < 24) document.body.classList.add('nav-open');
+            }, { passive: true });
+            updateThemeBtn(); animateNext = true; renderFolders(); renderCards();
+        });
+    
+        ICON_KEYS.push('clock', 'list');
+        const enc = s => new TextEncoder().encode(s), dec = b => new TextDecoder().decode(b);
+        const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+        const uniq = a => [...new Set(a)];
+        const sec = (l, a) => `${l} (${a.length})\n` + (a.length ? a.map(x => '  ' + x).join('\n') : '  —');
+
+        const TOOLS = {
+            b64: { title: 'Encodage / décodage', desc: 'Base64, URL, hexadécimal et ROT13, en direct.', icon: 'code',
+                fields: [{ id: 'in', label: 'Texte', area: 1, ph: 'Texte à convertir…' }, { id: 'mode', label: 'Opération', opts: [['b64e', 'Base64 : encoder'], ['b64d', 'Base64 : décoder'], ['urle', 'URL : encoder'], ['urld', 'URL : décoder'], ['hexe', 'Hexadécimal : encoder'], ['hexd', 'Hexadécimal : décoder'], ['rot', 'ROT13']] }],
+                run: v => {
+                    const s = v.in;
+                    switch (v.mode) {
+                        case 'b64e': { let b = ''; enc(s).forEach(x => b += String.fromCharCode(x)); return btoa(b); }
+                        case 'b64d': return dec(Uint8Array.from(atob(s.trim().replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+                        case 'urle': return encodeURIComponent(s);
+                        case 'urld': return decodeURIComponent(s.replace(/\+/g, ' '));
+                        case 'hexe': return hex(enc(s));
+                        case 'hexd': return dec(Uint8Array.from(s.replace(/[^0-9a-f]/gi, '').match(/../g) || [], x => parseInt(x, 16)));
+                        default: return s.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= (c = c.charCodeAt(0) + 13) ? c : c - 26));
+                    }
+                } },
+            hash: { title: 'Empreintes (hash)', desc: 'SHA-1, SHA-256, SHA-384 et SHA-512 d\'un texte.', icon: 'shield',
+                fields: [{ id: 'in', label: 'Texte', area: 1, ph: 'Texte à hacher…' }],
+                run: async v => {
+                    if (!(window.crypto && crypto.subtle)) return 'Hachage indisponible dans ce navigateur (contexte non sécurisé).';
+                    const out = [];
+                    for (const a of ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']) out.push(a.padEnd(8) + ': ' + hex(new Uint8Array(await crypto.subtle.digest(a, enc(v.in)))));
+                    return out.join('\n');
+                } },
+            url: { title: 'Analyseur d\'URL', desc: 'Décompose des URL (une par ligne), accepte les formes défangées hxxp / [.].', icon: 'link',
+                fields: [{ id: 'in', label: 'URL', area: 1, ph: 'hxxps://exemple[.]com/page?id=1' }],
+                run: v => v.in.split('\n').map(s => s.trim()).filter(Boolean).map(raw => {
+                    const fixed = raw.replace(/^hxxp/i, 'http').replace(/\[\.\]|\(\.\)/g, '.').replace(/\[:\]/g, ':');
+                    let u; try { u = new URL(/^[a-z]+:\/\//i.test(fixed) ? fixed : 'https://' + fixed); } catch (e) { return raw + '\n  URL invalide'; }
+                    const p = [...u.searchParams];
+                    let path = u.pathname; try { path = decodeURIComponent(path); } catch (e) {}
+                    return `${raw}\n  Schéma     : ${u.protocol.slice(0, -1)}\n  Hôte       : ${u.hostname}\n  Port       : ${u.port || '(par défaut)'}\n  Chemin     : ${path}\n  Ancre      : ${u.hash || '—'}\n  Paramètres : ${p.length ? p.map(([k, x]) => `\n    ${k} = ${x}`).join('') : '—'}\n  Défangée   : ${u.href.replace(/^http/i, 'hxxp').replace(/\./g, '[.]')}`;
+                }).join('\n\n') },
+            extract: { title: 'Extracteur d\'indicateurs', desc: 'Repère e-mails, URL, IPv4, pseudos @ et numéros dans un texte.', icon: 'search',
+                fields: [{ id: 'in', label: 'Texte à analyser', area: 1, ph: 'Collez un texte, une page, un export…' }],
+                run: v => {
+                    const t = v.in;
+                    return [sec('E-mails', uniq((t.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) || []).map(x => x.toLowerCase()))),
+                        sec('URL', uniq(t.match(/https?:\/\/[^\s<>"')\]]+/gi) || [])),
+                        sec('Adresses IPv4', uniq(t.match(/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g) || [])),
+                        sec('Pseudos @', uniq([...t.matchAll(/(?:^|[^\w@])(@[A-Za-z0-9_.]{2,30})/g)].map(m => m[1]))),
+                        sec('Numéros de téléphone (approximatif)', uniq((t.match(/(?:\+|00)?\d[\d .\-()]{7,}\d/g) || []).map(x => x.trim())))].join('\n\n');
+                } },
+            time: { title: 'Horodatage', desc: 'Timestamp Unix (s ou ms) ou date, converti en UTC, heure locale et relatif.', icon: 'clock',
+                fields: [{ id: 'in', label: 'Timestamp ou date', ph: '1764331800 ou 2026-11-28 14:30' }],
+                run: v => {
+                    const s = v.in.trim();
+                    const d = /^-?\d+(\.\d+)?$/.test(s) ? new Date(Math.abs(Number(s)) < 1e11 ? Number(s) * 1000 : Number(s)) : new Date(s);
+                    if (isNaN(d)) return 'Format non reconnu.';
+                    const sec_ = Math.round((d - Date.now()) / 1000), a = Math.abs(sec_);
+                    const [n, u] = a < 60 ? [sec_, 'second'] : a < 3600 ? [sec_ / 60, 'minute'] : a < 86400 ? [sec_ / 3600, 'hour'] : a < 31536000 ? [sec_ / 86400, 'day'] : [sec_ / 31536000, 'year'];
+                    return `UTC       : ${d.toISOString()}\nLocal     : ${d.toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'long' })}\nUnix (s)  : ${Math.floor(d / 1000)}\nUnix (ms) : ${d.getTime()}\nRelatif   : ${new Intl.RelativeTimeFormat('fr', { numeric: 'auto' }).format(Math.round(n), u)}`;
+                } },
+            dork: { title: 'Générateur de requêtes (dorks)', desc: 'Construit une requête de recherche avancée avec les opérateurs usuels.', icon: 'eye', links: true,
+                fields: [{ id: 'kw', label: 'Mots-clés', ph: 'ex : organigramme' }, { id: 'exact', label: 'Expression exacte', ph: 'ex : Jean Dupont' }, { id: 'site', label: 'Site (site:)', ph: 'ex : exemple.fr' }, { id: 'filetype', label: 'Type de fichier (filetype:)', ph: 'ex : pdf' }, { id: 'intitle', label: 'Dans le titre (intitle:)', ph: '' }, { id: 'inurl', label: 'Dans l\'URL (inurl:)', ph: '' }, { id: 'exclude', label: 'Exclure (mots séparés par des espaces)', ph: '' }],
+                run: v => {
+                    const p = [];
+                    if (v.kw.trim()) p.push(v.kw.trim());
+                    if (v.exact.trim()) p.push(`"${v.exact.trim()}"`);
+                    if (v.site.trim()) p.push('site:' + v.site.trim());
+                    if (v.filetype.trim()) p.push('filetype:' + v.filetype.trim().replace(/^\./, ''));
+                    if (v.intitle.trim()) p.push(`intitle:"${v.intitle.trim()}"`);
+                    if (v.inurl.trim()) p.push('inurl:' + v.inurl.trim());
+                    v.exclude.split(/[\s,]+/).filter(Boolean).forEach(x => p.push('-' + x));
+                    const q = p.join(' ');
+                    return q ? `${q}\n\nGoogle     : https://www.google.com/search?q=${encodeURIComponent(q)}\nDuckDuckGo : https://duckduckgo.com/?q=${encodeURIComponent(q)}\nBing       : https://www.bing.com/search?q=${encodeURIComponent(q)}` : '';
+                } },
+            variants: { title: 'Variantes de pseudo et d\'e-mail', desc: 'Génère des combinaisons courantes à partir d\'un prénom et d\'un nom.', icon: 'mail',
+                fields: [{ id: 'prenom', label: 'Prénom', ph: '' }, { id: 'nom', label: 'Nom', ph: '' }, { id: 'domaine', label: 'Domaine (facultatif)', ph: 'ex : exemple.fr' }],
+                run: v => {
+                    const n = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const p = n(v.prenom), l = n(v.nom);
+                    if (!p || !l) return 'Renseignez le prénom et le nom.';
+                    const u = uniq([`${p}.${l}`, `${p}${l}`, `${p[0]}${l}`, `${p[0]}.${l}`, `${l}.${p}`, `${l}${p}`, `${l}${p[0]}`, `${p}_${l}`, `${p}-${l}`, p, l]);
+                    const d = v.domaine.trim().replace(/^@/, '');
+                    return 'Pseudos possibles\n' + u.map(x => '  ' + x).join('\n') + (d ? '\n\nE-mails possibles\n' + u.filter(x => !/[_-]/.test(x)).map(x => `  ${x}@${d}`).join('\n') : '');
+                } },
+            cidr: { title: 'Calculateur IP / CIDR', desc: 'Masque, plage d\'hôtes, broadcast et type d\'une adresse IPv4.', icon: 'globe',
+                fields: [{ id: 'in', label: 'Adresse ou réseau', ph: '192.168.1.10/24' }],
+                run: v => {
+                    const m = v.in.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\/(\d{1,2}))?$/);
+                    if (!m) return 'Format attendu : 192.168.1.10/24 ou 8.8.8.8';
+                    const o = m.slice(1, 5).map(Number), c = m[5] === undefined ? 32 : Number(m[5]);
+                    if (o.some(x => x > 255) || c > 32) return 'Adresse ou préfixe invalide.';
+                    const ip = ((o[0] << 24) | (o[1] << 16) | (o[2] << 8) | o[3]) >>> 0, mask = c === 0 ? 0 : (0xFFFFFFFF << (32 - c)) >>> 0;
+                    const net = (ip & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0, f = x => [x >>> 24, (x >>> 16) & 255, (x >>> 8) & 255, x & 255].join('.');
+                    const total = 2 ** (32 - c), hosts = c >= 31 ? total : total - 2;
+                    const type = o[0] === 10 || (o[0] === 172 && o[1] >= 16 && o[1] <= 31) || (o[0] === 192 && o[1] === 168) ? 'Privée (RFC 1918)' : o[0] === 127 ? 'Loopback' : (o[0] === 169 && o[1] === 254) ? 'Link-local' : (o[0] === 100 && o[1] >= 64 && o[1] <= 127) ? 'CGNAT' : o[0] >= 224 ? 'Multicast / réservée' : 'Publique';
+                    return `Adresse     : ${f(ip)}\nEntier      : ${ip}\nHexadécimal : 0x${ip.toString(16).padStart(8, '0')}\nMasque      : ${f(mask)} (/${c})\nRéseau      : ${f(net)}\nBroadcast   : ${f(bc)}\nPlage hôtes : ${f(c >= 31 ? net : net + 1)} → ${f(c >= 31 ? bc : bc - 1)}\nNb. d'hôtes : ${hosts}\nType        : ${type}`;
+                } },
+            list: { title: 'Nettoyeur de listes', desc: 'Dédoublonne, trie et nettoie une liste (une entrée par ligne).', icon: 'list',
+                fields: [{ id: 'in', label: 'Liste', area: 1, ph: 'Une entrée par ligne…' }, { id: 'mode', label: 'Opération', opts: [['dedupe', 'Dédoublonner et nettoyer'], ['az', 'Trier A → Z'], ['za', 'Trier Z → A'], ['clean', 'Supprimer les lignes vides'], ['lower', 'Tout en minuscules'], ['upper', 'Tout en majuscules'], ['rev', 'Inverser l\'ordre']] }],
+                run: v => {
+                    let L = v.in.split(/\r?\n/);
+                    const nz = a => a.map(x => x.trim()).filter(Boolean);
+                    if (v.mode === 'dedupe') L = uniq(nz(L));
+                    else if (v.mode === 'az') L = nz(L).sort((a, b) => a.localeCompare(b, 'fr'));
+                    else if (v.mode === 'za') L = nz(L).sort((a, b) => b.localeCompare(a, 'fr'));
+                    else if (v.mode === 'clean') L = nz(L);
+                    else if (v.mode === 'lower') L = L.map(x => x.toLowerCase());
+                    else if (v.mode === 'upper') L = L.map(x => x.toUpperCase());
+                    else L.reverse();
+                    return L.join('\n');
+                } }
+        };
+
+        let curTool = null, toolText = '', _tr;
+        function openTool(id) {
+            const t = TOOLS[id]; if (!t) return;
+            curTool = id; toolText = '';
+            $('tool-title').textContent = t.title; $('tool-desc').textContent = t.desc;
+            $('tool-fields').innerHTML = t.fields.map(f => `<div class="modal-form-group"><label for="tf-${f.id}">${f.label}</label>` + (f.opts
+                ? `<select id="tf-${f.id}" class="field">${f.opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>`
+                : f.area ? `<textarea id="tf-${f.id}" class="field" rows="5" placeholder="${escapeHtml(f.ph || '')}" spellcheck="false"></textarea>`
+                : `<input id="tf-${f.id}" class="field" placeholder="${escapeHtml(f.ph || '')}" autocomplete="off" spellcheck="false">`) + '</div>').join('');
+            $('tool-out').innerHTML = ''; $('tool-meta').textContent = '';
+            $('tool-modal').classList.add('open');
+        }
+        function closeTool() { $('tool-modal').classList.remove('open'); }
+        async function runTool() {
+            const t = TOOLS[curTool]; if (!t) return;
+            const v = {}; t.fields.forEach(f => v[f.id] = $('tf-' + f.id).value);
+            let out = '';
+            if (!t.fields.every(f => f.opts || !v[f.id].trim())) { try { out = await t.run(v); } catch (e) { out = 'Entrée invalide : ' + (e.message || e); } }
+            toolText = String(out);
+            const html = escapeHtml(toolText);
+            $('tool-out').innerHTML = t.links ? html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>') : html;
+            $('tool-meta').textContent = toolText ? `${toolText.split('\n').length} ligne(s) · ${toolText.length} caractères` : '';
+        }
+        function copyText(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copié'), () => toast('Copie impossible dans ce navigateur')); }
+        function copyToolOut() { if (toolText) copyText(toolText); }
+
+        function ensureTools() {
+            let seen = []; try { seen = JSON.parse(localStorage.getItem('osint-tools-v1') || '[]'); } catch (e) {}
+            const cat = 'Outils et utilitaires'; let added = false;
+            Object.entries(TOOLS).forEach(([id, t]) => {
+                if (seen.includes(id) || linksData.some(l => l.toolId === id)) return;
+                if (!folders.some(f => f.name === cat)) folders.unshift({ name: cat, icon: 'wrench' });
+                linksData.push({ id: Date.now() + Math.floor(Math.random() * 1e6), title: t.title, url: '#', domain: 'Outil intégré', description: t.desc, category: cat, favorite: false, customIcon: t.icon, toolId: id });
+                added = true;
+            });
+            try { localStorage.setItem('osint-tools-v1', JSON.stringify(Object.keys(TOOLS))); } catch (e) {}
+            if (added) saveState();
+        }
+
+        /* ---------- Bloc-notes ---------- */
+        const NKEY = 'osint-notes-v1';
+        let notes = [], curNote = null, _nt;
+        const cleanNote = n => ({ id: Number(n.id) || Date.now() + Math.floor(Math.random() * 1e6), title: String(n.title || '').slice(0, 200), body: String(n.body || ''), pinned: !!n.pinned, updated: Number(n.updated) || Date.now() });
+        const fmtDate = ts => new Date(ts).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const updateCounts = () => { $('notes-count').textContent = notes.length; $('contacts-count').textContent = contacts.length; updateWsCounts(); renderHome(); };
+        function saveNotesList() { try { localStorage.setItem(NKEY, JSON.stringify(notes)); } catch (e) { toast('Enregistrement impossible : stockage local indisponible'); } updateCounts(); }
+        function loadNotes() {
+            let raw = null; try { raw = localStorage.getItem(NKEY); } catch (e) {}
+            if (raw) { try { const d = JSON.parse(raw); if (Array.isArray(d)) notes = d.filter(n => n && typeof n === 'object').map(cleanNote); } catch (e) {} }
+            if (raw === null && String(window.TARGET_NOTES_DATA || '').trim()) {
+                notes.push(cleanNote({ title: 'Notes rapides', body: window.TARGET_NOTES_DATA }));
+                window.TARGET_NOTES_DATA = ''; saveNotesList(); saveState();
+            }
+        }
+        function backToList(card) { $(card).classList.remove('show-detail'); }
+        function renderNoteList() {
+            const q = $('notes-search').value.trim().toLowerCase();
+            const list = notes.filter(n => !q || (n.title + ' ' + n.body).toLowerCase().includes(q)).sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated));
+            $('notes-list').innerHTML = list.length ? list.map(n => `<button class="note-item${n.id === curNote ? ' on' : ''}" onclick="selectNote(${n.id}, true)"><span class="note-t">${n.pinned ? IC('star') : ''}${escapeHtml(n.title || 'Sans titre')}</span><span class="note-p">${escapeHtml(n.body.replace(/\s+/g, ' ').slice(0, 90) || 'Note vide')}</span><span class="note-d">${fmtDate(n.updated)}</span></button>`).join('') : '<p class="empty">Aucune note.</p>';
+        }
+        function noteMeta(s) {
+            const n = notes.find(x => x.id === curNote);
+            $('note-meta').textContent = n ? `${n.body.trim() ? n.body.trim().split(/\s+/).length : 0} mot(s) · ${n.body.length} car. · ${s}` : '';
+        }
+        function selectNote(id, user) {
+            const n = notes.find(x => x.id === id); if (!n) return;
+            curNote = id; $('note-title').value = n.title; $('note-body').value = n.body;
+            $('note-pin').classList.toggle('active', n.pinned);
+            noteMeta('Enregistré'); renderNoteList();
+            if (user) $('notes-card').classList.add('show-detail');
+        }
+        function onNoteInput() {
+            const n = notes.find(x => x.id === curNote); if (!n) return;
+            n.title = $('note-title').value; n.body = $('note-body').value; n.updated = Date.now();
+            noteMeta('modification…'); clearTimeout(_nt);
+            _nt = setTimeout(() => { saveNotesList(); renderNoteList(); noteMeta('enregistré'); }, 400);
+        }
+        function newNote(tpl) {
+            const n = cleanNote({ title: tpl ? 'Enquête : nouvelle cible' : '', body: tpl ? 'Cible :\nObjectif :\nDate :\n\nSources consultées\n- \n\nConstats\n- \n\nPistes et prochaines étapes\n- \n' : '' });
+            notes.push(n); saveNotesList(); $('notes-search').value = ''; selectNote(n.id, true); $('note-title').focus();
+        }
+        function pinNote() { const n = notes.find(x => x.id === curNote); if (!n) return; n.pinned = !n.pinned; saveNotesList(); selectNote(n.id); }
+        function copyNote() { const n = notes.find(x => x.id === curNote); if (n) copyText((n.title ? n.title + '\n\n' : '') + n.body); }
+        function downloadNote() {
+            const n = notes.find(x => x.id === curNote); if (!n) return;
+            const name = (n.title || 'note').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'note';
+            dl(name + '.md', (n.title ? '# ' + n.title + '\n\n' : '') + n.body, 'text/markdown');
+        }
+        function deleteNote() {
+            const idx = notes.findIndex(x => x.id === curNote); if (idx < 0) return;
+            const [n] = notes.splice(idx, 1); saveNotesList();
+            notes.length ? selectNote([...notes].sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated))[0].id) : (curNote = null, $('note-title').value = '', $('note-body').value = '', noteMeta(''));
+            renderNoteList(); backToList('notes-card');
+            toast('Note supprimée', 'Annuler', () => { notes.push(n); saveNotesList(); selectNote(n.id, true); });
+        }
+        function openNotes() {
+            document.body.classList.remove('nav-open'); $('notes-search').value = '';
+            if (!notes.length) newNote(); else selectNote(notes.some(n => n.id === curNote) ? curNote : [...notes].sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated))[0].id);
+            $('notes-card').classList.remove('show-detail'); $('notes-modal').classList.add('open');
+        }
+        function closeNotes() {
+            if (!$('notes-modal').classList.contains('open')) return;
+            clearTimeout(_nt); notes = notes.filter(n => n.title.trim() || n.body.trim());
+            saveNotesList(); $('notes-modal').classList.remove('open');
+        }
+        function dl(name, text, type) {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' })); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        /* ---------- Carnet d'adresses ---------- */
+        const CKEY = 'osint-contacts-v1';
+        const CF = [['prenom', 'Prénom'], ['nom', 'Nom'], ['alias', 'Pseudo / alias'], ['email', 'E-mail'], ['tel', 'Téléphone'], ['travail', 'Profession / employeur'], ['adresse', 'Adresse'], ['cp', 'Code postal'], ['ville', 'Ville'], ['naissance', 'Date de naissance', 'date'], ['ip', 'Adresse IP'], ['immat', 'Immatriculation'], ['profils', 'Profils et liens (un par ligne)', 'area'], ['tags', 'Étiquettes (séparées par des virgules)'], ['notes', 'Notes', 'area']];
+        let contacts = [], curContact = null, contactForm = false;
+        function cleanContact(c) {
+            c = c || {};
+            const o = { id: Number(c.id) || Date.now() + Math.floor(Math.random() * 1e6), created: Number(c.created) || Date.now(), updated: Number(c.updated) || Date.now() };
+            CF.forEach(([k]) => o[k] = String(c[k] == null ? '' : c[k]).trim().slice(0, k === 'notes' || k === 'profils' ? 5000 : 300));
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(o.naissance)) o.naissance = '';
+            return o;
+        }
+        const contactName = c => [c.prenom, c.nom].filter(Boolean).join(' ') || c.alias || c.email || 'Sans nom';
+        const initials = c => (contactName(c).split(/\s+/).slice(0, 2).map(w => w[0]).join('') || '?').toUpperCase();
+        function saveContacts() { try { localStorage.setItem(CKEY, JSON.stringify(contacts)); } catch (e) { toast('Enregistrement impossible : stockage local indisponible'); } updateCounts(); }
+        function loadContacts() { try { const d = JSON.parse(localStorage.getItem(CKEY) || '[]'); if (Array.isArray(d)) contacts = d.filter(c => c && typeof c === 'object').map(cleanContact); } catch (e) {} }
+        function migrateLegacyContacts() {
+            const old = linksData.filter(l => l.domain === 'contact.local'); if (!old.length) return;
+            old.forEach(l => {
+                const c = cleanContact({}), parts = String(l.title).trim().split(/\s+/);
+                c.prenom = parts.shift() || ''; c.nom = parts.join(' ');
+                String(l.description || '').split(' | ').forEach(p => {
+                    const m = p.match(/^([^:]+?)\s*:\s*(.*)$/); if (!m) return;
+                    const k = m[1].trim().toLowerCase(), v = m[2].trim();
+                    if (k === 'travail') c.travail = v; else if (k.startsWith('tél') || k.startsWith('tel')) c.tel = v; else if (k === 'ip') c.ip = v; else if (k === 'adresse') c.adresse = v;
+                    else if (k.startsWith('né')) c.naissance = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; else if (k.startsWith('immat')) c.immat = v;
+                });
+                contacts.push(c);
+            });
+            linksData = linksData.filter(l => l.domain !== 'contact.local');
+            saveContacts(); saveState(); toast(`${old.length} contact(s) déplacé(s) vers le carnet d'adresses`);
+        }
+        function importNotesContacts(d) {
+            window.TARGET_NOTES_DATA = '';
+            notes = (Array.isArray(d.notesList) ? d.notesList : []).filter(n => n && typeof n === 'object').map(cleanNote);
+            if (!notes.length && typeof d.notes === 'string' && d.notes.trim()) notes.push(cleanNote({ title: 'Notes importées', body: d.notes }));
+            contacts = (Array.isArray(d.contacts) ? d.contacts : []).filter(c => c && typeof c === 'object').map(cleanContact);
+            curNote = null; curContact = null; importWorkspace(d); saveNotesList(); saveContacts(); if (d.home && typeof d.home === 'object') { home = normHome(d.home); try { localStorage.setItem(HKEY, JSON.stringify(home)); } catch (e) {} applyHome(); }
+        }
+        function renderContactList() {
+            const q = $('contacts-search').value.trim().toLowerCase();
+            const list = contacts.filter(c => !q || CF.some(([k]) => String(c[k]).toLowerCase().includes(q))).sort((a, b) => contactName(a).localeCompare(contactName(b), 'fr', { sensitivity: 'base' }));
+            let last = '';
+            $('contacts-list').innerHTML = list.length ? list.map(c => {
+                const nm = contactName(c), L = nm.charAt(0).toUpperCase();
+                const head = L !== last ? `<div class="split-letter">${escapeHtml(L)}</div>` : ''; last = L;
+                return `${head}<button class="contact-item${c.id === curContact ? ' on' : ''}" onclick="showContact(${c.id}, true)"><span class="avatar sm">${escapeHtml(initials(c))}</span><span class="ci-text"><span class="note-t">${escapeHtml(nm)}</span><span class="note-p">${escapeHtml(c.email || c.tel || c.alias || c.travail || '')}</span></span></button>`;
+            }).join('') : `<p class="empty">${q ? 'Aucun contact trouvé.' : 'Aucun contact pour le moment.'}</p>`;
+        }
+        const backBtn = () => `<button class="btn btn-sm btn-icon only-mobile" onclick="backToList('contacts-card')" aria-label="Retour à la liste">${IC('left')}</button>`;
+        function renderContactPane() {
+            const pane = $('contact-pane'), c = contacts.find(x => x.id === curContact);
+            if (contactForm) {
+                pane.innerHTML = `<div class="split-head">${backBtn()}<strong>${c ? 'Modifier le contact' : 'Nouveau contact'}</strong><span></span></div><div class="cform">${CF.map(([k, l, t]) => `<div class="modal-form-group${t === 'area' || k === 'adresse' ? ' full' : ''}"><label for="cf-${k}">${l}</label>${t === 'area' ? `<textarea id="cf-${k}" class="field" rows="3">${escapeHtml(c ? c[k] : '')}</textarea>` : `<input id="cf-${k}" class="field" type="${t || 'text'}" value="${escapeHtml(c ? c[k] : '')}" autocomplete="off">`}</div>`).join('')}</div><div class="modal-actions"><button class="btn" onclick="cancelContactForm()">Annuler</button><button class="btn btn-primary" onclick="saveContactForm()">Enregistrer</button></div>`;
+            } else if (c) {
+                const rows = CF.filter(([k]) => !['prenom', 'nom', 'alias', 'tags'].includes(k) && c[k]).map(([k, l]) => {
+                    let v = escapeHtml(c[k]);
+                    if (k === 'profils') v = c[k].split('\n').filter(Boolean).map(u => { const s = safeUrl(u.trim()); return s !== '#' ? `<a href="${escapeHtml(s)}" target="_blank" rel="noopener noreferrer">${escapeHtml(u)}</a>` : escapeHtml(u); }).join('<br>');
+                    if (k === 'naissance') v = escapeHtml(c[k].split('-').reverse().join('/'));
+                    return `<div class="drow"><span class="dl">${l}</span><span class="dv">${v}</span><button class="copy-mini" data-copy="${escapeHtml(c[k])}" aria-label="Copier" title="Copier">${IC('copy')}</button></div>`;
+                }).join('');
+                const tags = c.tags.split(',').map(t => t.trim()).filter(Boolean);
+                pane.innerHTML = `<div class="split-head">${backBtn()}<div class="row-gap"><button class="btn btn-sm" onclick="editContact(${c.id})">${IC('edit')}Modifier</button><button class="btn btn-sm btn-icon" title="Copier la fiche" aria-label="Copier la fiche" onclick="copyContact(${c.id})">${IC('copy')}</button><button class="btn btn-sm btn-icon" title="Exporter la fiche (vCard)" aria-label="Exporter la fiche" onclick="exportVcf(${c.id})">${IC('download')}</button><button class="btn btn-sm btn-icon" title="Supprimer" aria-label="Supprimer" onclick="deleteContact(${c.id})">${IC('trash')}</button><button class="btn btn-sm btn-icon" title="Fermer" aria-label="Fermer" onclick="closeContacts()">${IC('x')}</button></div></div><div class="chead"><div class="avatar">${escapeHtml(initials(c))}</div><div><div class="ctitle">${escapeHtml(contactName(c))}</div>${c.alias && (c.prenom || c.nom) ? `<div class="muted-sm">alias : ${escapeHtml(c.alias)}</div>` : ''}<div class="tags">${tags.map(t => `<span class="chip-tag">${escapeHtml(t)}</span>`).join('')}</div></div></div>${rows || '<p class="empty">Aucune information renseignée.</p>'}<p class="muted-sm">Modifié le ${fmtDate(c.updated)}</p>`;
+            } else {
+                pane.innerHTML = `<div class="split-head">${backBtn()}<button class="btn btn-sm" onclick="closeContacts()" aria-label="Fermer">${IC('x')}</button></div><p class="empty">Sélectionnez un contact ou créez-en un.</p>`;
+            }
+        }
+        function showContact(id, user) { curContact = id; contactForm = false; renderContactList(); renderContactPane(); if (user) $('contacts-card').classList.add('show-detail'); }
+        function editContact(id) { contactForm = true; curContact = id || null; renderContactList(); renderContactPane(); $('contacts-card').classList.add('show-detail'); const f = $('cf-prenom'); if (f) f.focus(); }
+        function cancelContactForm() { contactForm = false; renderContactPane(); if (!curContact) backToList('contacts-card'); }
+        async function saveContactForm() {
+            const v = {}; CF.forEach(([k]) => v[k] = $('cf-' + k).value);
+            const c = cleanContact({ ...(contacts.find(x => x.id === curContact) || {}), ...v, updated: Date.now() });
+            if (!(c.prenom || c.nom || c.alias || c.email)) { toast('Renseignez au moins un nom, un prénom, un alias ou un e-mail.'); return; }
+            const dup = contacts.some(x => x.id !== c.id && ((c.email && x.email.toLowerCase() === c.email.toLowerCase()) || (c.tel && x.tel.replace(/\D/g, '') === c.tel.replace(/\D/g, '') && c.tel.replace(/\D/g, ''))));
+            if (dup && !(await uiConfirm('Un contact avec le même e-mail ou téléphone existe déjà. Enregistrer quand même ?', 'Enregistrer quand même'))) return;
+            const i = contacts.findIndex(x => x.id === c.id); if (i >= 0) contacts[i] = c; else contacts.push(c);
+            saveContacts(); showContact(c.id, true); toast('Contact enregistré');
+        }
+        function deleteContact(id) {
+            const i = contacts.findIndex(x => x.id === id); if (i < 0) return;
+            const [c] = contacts.splice(i, 1); saveContacts(); curContact = null; contactForm = false;
+            renderContactList(); renderContactPane(); backToList('contacts-card');
+            toast('Contact supprimé', 'Annuler', () => { contacts.splice(i, 0, c); saveContacts(); showContact(c.id, true); });
+        }
+        function copyContact(id) {
+            const c = contacts.find(x => x.id === id); if (!c) return;
+            copyText([contactName(c), ...CF.filter(([k]) => !['prenom', 'nom'].includes(k) && c[k]).map(([k, l]) => `${l} : ${c[k]}`)].join('\n'));
+        }
+        function vcard(c) {
+            const e = s => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+            const L = ['BEGIN:VCARD', 'VERSION:3.0', `N:${e(c.nom)};${e(c.prenom)};;;`, `FN:${e(contactName(c))}`];
+            if (c.alias) L.push('NICKNAME:' + e(c.alias)); if (c.tel) L.push('TEL:' + e(c.tel)); if (c.email) L.push('EMAIL:' + e(c.email)); if (c.travail) L.push('ORG:' + e(c.travail));
+            if (c.adresse || c.ville || c.cp) L.push(`ADR:;;${e(c.adresse)};${e(c.ville)};;${e(c.cp)};`);
+            if (c.naissance) L.push('BDAY:' + c.naissance);
+            c.profils.split('\n').map(u => safeUrl(u.trim())).filter(u => u !== '#').forEach(u => L.push('URL:' + e(u)));
+            const note = [c.notes, c.ip && 'IP : ' + c.ip, c.immat && 'Immatriculation : ' + c.immat, c.tags && 'Étiquettes : ' + c.tags].filter(Boolean).join('\n');
+            if (note) L.push('NOTE:' + e(note));
+            L.push('END:VCARD'); return L.join('\r\n');
+        }
+        function exportVcf(id) {
+            const list = id ? contacts.filter(c => c.id === id) : contacts;
+            if (!list.length) { toast('Aucun contact à exporter'); return; }
+            dl(id ? (contactName(list[0]).replace(/[^\w]+/g, '-').toLowerCase() || 'contact') + '.vcf' : 'carnet-adresses.vcf', list.map(vcard).join('\r\n') + '\r\n', 'text/vcard');
+        }
+        function exportContactsCsv() {
+            if (!contacts.length) { toast('Aucun contact à exporter'); return; }
+            const q = v => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+            dl('carnet-adresses.csv', '\ufeff' + [CF.map(([, l]) => q(l)).join(',')].concat(contacts.map(c => CF.map(([k]) => q(c[k])).join(','))).join('\r\n'), 'text/csv');
+        }
+        function openContacts() {
+            document.body.classList.remove('nav-open'); $('contacts-search').value = ''; contactForm = false;
+            if (!contacts.some(c => c.id === curContact)) curContact = null;
+            renderContactList(); renderContactPane(); $('contacts-card').classList.remove('show-detail'); $('contacts-modal').classList.add('open');
+        }
+        function closeContacts() { $('contacts-modal').classList.remove('open'); contactForm = false; }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadNotes(); loadContacts(); migrateLegacyContacts(); ensureTools();
+            linksData.filter(l => l.isContactTool).forEach(l => {
+                if (l.title === "Carnet d'adresses Cible") l.title = "Carnet d'adresses";
+                if (String(l.description || '').startsWith('Gestionnaire et carnet')) l.description = 'Contacts, coordonnées et profils : recherche, export vCard et CSV.';
+            });
+            $('contact-pane').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy); });
+            $('tool-fields').addEventListener('input', () => { clearTimeout(_tr); _tr = setTimeout(runTool, 150); });
+            $('tool-fields').addEventListener('change', runTool);
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') { closeNotes(); closeContacts(); closeTool(); }
+                if (e.key === 'Enter' && e.target.matches && e.target.matches('.folder-item[onclick]')) e.target.click();
+            });
+            updateCounts(); animateNext = true; renderFolders(); renderCards();
+        });
+    
+        /* ---------- Confirmation intégrée ---------- */
+        let _cres = null;
+        function uiConfirm(msg, ok = 'Confirmer', danger) {
+            return new Promise(res => {
+                if (_cres) _cres(false);
+                _cres = res; $('confirm-msg').textContent = msg;
+                const b = $('confirm-ok'); b.textContent = ok; b.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+                $('confirm-modal').classList.add('open'); b.focus();
+            });
+        }
+        function answerConfirm(v) { $('confirm-modal').classList.remove('open'); const r = _cres; _cres = null; if (r) r(v); }
+
+        /* ---------- Catégories ---------- */
+        const ICON_LABEL = { folder: 'Dossier', wrench: 'Outils', bot: 'Automatisation', eye: 'Veille', globe: 'Web', shield: 'Sécurité', book: 'Livre', user: 'Personne', mail: 'E-mail', pin: 'Lieu', code: 'Code', note: 'Note', link: 'Lien', star: 'Étoile', clock: 'Horloge', list: 'Liste' };
+        let fmMode = 'add', fmIndex = -1, fmIcon = 'folder', delIndex = -1;
+        function renderFolderIcons() {
+            $('folder-icons').innerHTML = ICON_KEYS.map(k => `<button type="button" class="icon-opt${k === fmIcon ? ' on' : ''}" data-k="${k}" title="${ICON_LABEL[k] || k}" aria-label="${ICON_LABEL[k] || k}" aria-pressed="${k === fmIcon}">${IC(k)}</button>`).join('');
+        }
+        function openFolderModal(mode, index) {
+            closeAllMenus(); document.body.classList.remove('nav-open');
+            const f = mode === 'edit' ? folders[index] : null;
+            if (mode === 'edit' && !f) return;
+            fmMode = mode; fmIndex = f ? index : -1; fmIcon = f ? (toKey(f.icon) || 'folder') : 'folder';
+            $('folder-title').textContent = f ? 'Renommer la catégorie' : 'Nouvelle catégorie';
+            $('folder-name').value = f ? f.name : ''; $('folder-error').textContent = '';
+            renderFolderIcons(); $('folder-modal').classList.add('open');
+            setTimeout(() => { $('folder-name').focus(); $('folder-name').select(); }, 30);
+        }
+        function closeFolderModal() { $('folder-modal').classList.remove('open'); }
+        function saveFolderModal() {
+            const name = $('folder-name').value.trim(), fail = m => { $('folder-error').textContent = m; };
+            if (!name) return fail('Le nom ne peut pas être vide.');
+            if (['all', 'fav'].includes(name.toLowerCase())) return fail('Ce nom est réservé.');
+            if (folders.some((f, i) => i !== fmIndex && f.name.toLowerCase() === name.toLowerCase())) return fail('Cette catégorie existe déjà.');
+            if (fmMode === 'add') { folders.push({ name, icon: fmIcon }); activeFolder = name; }
+            else {
+                const f = folders[fmIndex], old = f.name;
+                f.name = name; f.icon = fmIcon;
+                linksData.forEach(l => { if (l.category === old) l.category = name; });
+                if (activeFolder === old) activeFolder = name;
+            }
+            const created = fmMode === 'add';
+            closeFolderModal(); renderFolders(); renderCards(); saveState();
+            toast(created ? 'Catégorie créée' : 'Catégorie modifiée');
+        }
+        function toggleFolderMenu(event, index) {
+            event.stopPropagation(); closeAllMenus();
+            if (!folders[index]) return;
+            const menu = document.createElement('div');
+            menu.className = 'folder-dropdown-menu show';
+            menu.innerHTML = `<button class="dropdown-item" onclick="openFolderModal('edit', ${index})">${IC('edit')}Renommer</button>`
+                + (index > 0 ? `<button class="dropdown-item" onclick="moveFolder(${index}, -1)">${IC('left')}Monter</button>` : '')
+                + (index < folders.length - 1 ? `<button class="dropdown-item" onclick="moveFolder(${index}, 1)">${IC('right')}Descendre</button>` : '')
+                + `<button class="dropdown-item danger" onclick="deleteFolder(${index})">${IC('trash')}Supprimer</button>`;
+            document.body.appendChild(menu); placeMenu(menu, event.currentTarget);
+        }
+        function moveFolder(i, d) {
+            const j = i + d; if (j < 0 || j >= folders.length) return;
+            [folders[i], folders[j]] = [folders[j], folders[i]];
+            closeAllMenus(); renderFolders(); saveState();
+        }
+        function deleteFolder(index) {
+            const f = folders[index]; if (!f) return;
+            closeAllMenus();
+            if (folders.length === 1) { toast('Impossible de supprimer la dernière catégorie : créez-en une autre avant.'); return; }
+            delIndex = index;
+            const used = linksData.filter(l => l.category === f.name).length;
+            $('delcat-msg').textContent = used ? `La catégorie « ${f.name} » contient ${used} élément(s). Choisissez où les déplacer avant de la supprimer.` : `Supprimer la catégorie « ${f.name} » ?`;
+            $('delcat-move').style.display = used ? '' : 'none';
+            $('delcat-target').innerHTML = folders.map((x, i) => i === index ? '' : `<option value="${i}">${escapeHtml(x.name)}</option>`).join('');
+            $('delcat-modal').classList.add('open');
+        }
+        function closeDelCat() { $('delcat-modal').classList.remove('open'); }
+        function confirmDeleteFolder() {
+            const f = folders[delIndex]; if (!f) { closeDelCat(); return; }
+            const used = linksData.some(l => l.category === f.name);
+            const target = used ? folders[Number($('delcat-target').value)] : null;
+            if (used && !target) { toast('Choisissez une catégorie de destination.'); return; }
+            if (target) linksData.forEach(l => { if (l.category === f.name) l.category = target.name; });
+            folders.splice(delIndex, 1);
+            if (activeFolder === f.name) activeFolder = target ? target.name : 'all';
+            closeDelCat(); renderFolders(); renderCards(); saveState(); toast('Catégorie supprimée');
+        }
+
+        /* ---------- Espace de travail : données ---------- */
+        const TKEY = 'osint-tasks-v1', TLKEY = 'osint-timeline-v1', SKEY = 'osint-snippets-v1';
+        let tasks = [], events = [], snips = [], taskFilter = 'open', tlEdit = null, snipEdit = null;
+        const rid = () => Date.now() + Math.floor(Math.random() * 1e6);
+        const isoDay = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+        const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+        const frDate = s => s ? s.split('-').reverse().join('/') : '';
+        const fmtDay = s => { const d = new Date(s + 'T00:00'); return isNaN(d) ? s : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+        const cleanTask = t => ({ id: Number(t.id) || rid(), text: String(t.text || '').slice(0, 200), done: !!t.done, prio: [0, 1, 2].includes(Number(t.prio)) ? Number(t.prio) : 0, due: isoDay(t.due) ? t.due : '', created: Number(t.created) || Date.now() });
+        const cleanEvent = e => ({ id: Number(e.id) || rid(), date: isoDay(e.date) ? e.date : todayStr(), time: /^\d{2}:\d{2}$/.test(e.time || '') ? e.time : '', title: String(e.title || '').slice(0, 200), detail: String(e.detail || '').slice(0, 3000), source: String(e.source || '').slice(0, 300) });
+        const cleanSnip = s => ({ id: Number(s.id) || rid(), title: String(s.title || '').slice(0, 120), body: String(s.body || '').slice(0, 5000) });
+        const readList = k => { try { const d = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(d) ? d.filter(x => x && typeof x === 'object') : []; } catch (e) { return []; } };
+        function saveList(k, arr) { try { localStorage.setItem(k, JSON.stringify(arr)); } catch (e) { toast('Enregistrement impossible : stockage local indisponible'); } updateCounts(); }
+        function updateWsCounts() {
+            $('tasks-count').textContent = tasks.filter(t => !t.done).length;
+            $('timeline-count').textContent = events.length; $('snips-count').textContent = snips.length;
+        }
+        function importWorkspace(d) {
+            const f = (a, c) => (Array.isArray(a) ? a : []).filter(x => x && typeof x === 'object').map(c);
+            tasks = f(d.tasks, cleanTask); events = f(d.timeline, cleanEvent); snips = f(d.snippets, cleanSnip);
+            saveList(TKEY, tasks); saveList(TLKEY, events); saveList(SKEY, snips);
+        }
+        const openOverlay = id => { document.body.classList.remove('nav-open'); $(id).classList.add('open'); };
+
+        /* ---------- Tâches ---------- */
+        const taskSort = (a, b) => (a.done - b.done) || (b.prio - a.prio) || ((a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0) || (a.created - b.created);
+        function openTasks(focus) { renderTasks(); openOverlay('tasks-modal'); if (focus !== false) setTimeout(() => $('task-text').focus(), 30); }
+        function closeTasks() { $('tasks-modal').classList.remove('open'); }
+        function setTaskFilter(f) { taskFilter = f; renderTasks(); }
+        function addTask() {
+            const text = $('task-text').value.trim(); if (!text) { toast('Saisissez le texte de la tâche.'); return; }
+            tasks.push(cleanTask({ text, prio: $('task-prio').value, due: $('task-due').value }));
+            $('task-text').value = ''; $('task-due').value = ''; $('task-prio').value = '0';
+            saveList(TKEY, tasks); renderTasks(); $('task-text').focus();
+        }
+        function toggleTask(id) { const t = tasks.find(x => x.id === id); if (t) { t.done = !t.done; saveList(TKEY, tasks); renderTasks(); } }
+        function deleteTask(id) {
+            const i = tasks.findIndex(x => x.id === id); if (i < 0) return;
+            const [t] = tasks.splice(i, 1); saveList(TKEY, tasks); renderTasks();
+            toast('Tâche supprimée', 'Annuler', () => { tasks.splice(i, 0, t); saveList(TKEY, tasks); renderTasks(); });
+        }
+        async function clearDoneTasks() {
+            const n = tasks.filter(t => t.done).length; if (!n) { toast('Aucune tâche terminée.'); return; }
+            if (!(await uiConfirm(`Supprimer les ${n} tâche(s) terminée(s) ?`, 'Supprimer', true))) return;
+            tasks = tasks.filter(t => !t.done); saveList(TKEY, tasks); renderTasks();
+        }
+        function renderTasks() {
+            const today = todayStr(), f = taskFilter;
+            const list = tasks.filter(t => f === 'all' || (f === 'open' ? !t.done : t.done)).sort(taskSort);
+            $('task-list').innerHTML = list.length ? list.map(t => `<div class="task${t.done ? ' done' : ''}"><label class="task-main"><input type="checkbox"${t.done ? ' checked' : ''} onchange="toggleTask(${t.id})"><span class="task-text">${escapeHtml(t.text)}</span></label>${t.prio ? `<span class="prio p${t.prio}">${t.prio === 2 ? 'Urgente' : 'Haute'}</span>` : ''}${t.due ? `<span class="due${!t.done && t.due < today ? ' late' : ''}">${frDate(t.due)}</span>` : ''}<button class="btn btn-sm btn-icon" onclick="deleteTask(${t.id})" aria-label="Supprimer la tâche">${IC('trash')}</button></div>`).join('') : `<p class="empty">${f === 'done' ? 'Aucune tâche terminée.' : 'Aucune tâche en cours.'}</p>`;
+            document.querySelectorAll('#tasks-modal .tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+            const open = tasks.filter(t => !t.done).length; $('task-meta').textContent = `${open} à faire · ${tasks.length - open} terminée(s)`;
+        }
+
+        /* ---------- Chronologie ---------- */
+        const tlSorted = () => [...events].sort((a, b) => (a.date + (a.time || '00:00')).localeCompare(b.date + (b.time || '00:00')));
+        function openTimeline() { if (tlEdit === null && !$('tl-date').value) $('tl-date').value = todayStr(); renderTimeline(); openOverlay('timeline-modal'); }
+        function closeTimeline() { $('timeline-modal').classList.remove('open'); }
+        function resetTlForm() { tlEdit = null; ['title', 'src', 'detail', 'time'].forEach(k => $('tl-' + k).value = ''); $('tl-date').value = todayStr(); $('tl-save').textContent = 'Ajouter'; $('tl-cancel').style.display = 'none'; }
+        function saveEvent() {
+            const title = $('tl-title').value.trim(); if (!title) { toast("Donnez un titre à l'événement."); return; }
+            const e = cleanEvent({ ...(events.find(x => x.id === tlEdit) || {}), date: $('tl-date').value, time: $('tl-time').value, title, detail: $('tl-detail').value.trim(), source: $('tl-src').value.trim() });
+            const i = events.findIndex(x => x.id === e.id); if (i >= 0) events[i] = e; else events.push(e);
+            saveList(TLKEY, events); resetTlForm(); renderTimeline(); toast('Événement enregistré');
+        }
+        function editEvent(id) {
+            const e = events.find(x => x.id === id); if (!e) return;
+            tlEdit = id; $('tl-date').value = e.date; $('tl-time').value = e.time; $('tl-title').value = e.title; $('tl-src').value = e.source; $('tl-detail').value = e.detail;
+            $('tl-save').textContent = 'Enregistrer'; $('tl-cancel').style.display = ''; $('tl-title').focus();
+        }
+        function deleteEvent(id) {
+            const i = events.findIndex(x => x.id === id); if (i < 0) return;
+            const [e] = events.splice(i, 1); if (tlEdit === id) resetTlForm();
+            saveList(TLKEY, events); renderTimeline();
+            toast('Événement supprimé', 'Annuler', () => { events.splice(i, 0, e); saveList(TLKEY, events); renderTimeline(); });
+        }
+        function renderTimeline() {
+            let last = '';
+            $('tl-list').innerHTML = events.length ? tlSorted().map(e => {
+                const head = e.date !== last ? `<div class="tl-day">${escapeHtml(fmtDay(e.date))}</div>` : ''; last = e.date;
+                const s = safeUrl(e.source), src = e.source ? (s !== '#' ? `<a href="${escapeHtml(s)}" target="_blank" rel="noopener noreferrer">${escapeHtml(e.source)}</a>` : escapeHtml(e.source)) : '';
+                return `${head}<div class="tl-item"><span class="tl-time">${e.time || '—'}</span><div class="tl-body"><div class="tl-title">${escapeHtml(e.title)}</div>${e.detail ? `<div class="tl-detail">${escapeHtml(e.detail)}</div>` : ''}${src ? `<div class="muted-sm">Source : ${src}</div>` : ''}</div><div class="row-gap"><button class="btn btn-sm btn-icon" onclick="editEvent(${e.id})" aria-label="Modifier">${IC('edit')}</button><button class="btn btn-sm btn-icon" onclick="deleteEvent(${e.id})" aria-label="Supprimer">${IC('trash')}</button></div></div>`;
+            }).join('') : '<p class="empty">Aucun événement pour le moment.</p>';
+        }
+        function timelineMd() {
+            let last = ''; const L = ['# Chronologie'];
+            tlSorted().forEach(e => {
+                if (e.date !== last) { L.push('', `## ${frDate(e.date)}`); last = e.date; }
+                L.push(`- ${e.time ? e.time + ' : ' : ''}${e.title}${e.source ? ' (' + e.source + ')' : ''}`);
+                if (e.detail) L.push('  ' + e.detail.replace(/\n/g, '\n  '));
+            });
+            return L.join('\n');
+        }
+        function copyTimeline() { if (!events.length) { toast('Aucun événement à copier'); return; } copyText(timelineMd()); }
+        function downloadTimeline() { if (!events.length) { toast('Aucun événement à exporter'); return; } dl('chronologie.md', timelineMd(), 'text/markdown'); }
+
+        /* ---------- Extraits ---------- */
+        function openSnips() { renderSnips(); openOverlay('snips-modal'); }
+        function closeSnips() { $('snips-modal').classList.remove('open'); }
+        function resetSnipForm() { snipEdit = null; $('sn-title').value = ''; $('sn-body').value = ''; $('sn-save').textContent = 'Ajouter'; $('sn-cancel').style.display = 'none'; }
+        function saveSnip() {
+            const t = $('sn-title').value.trim(), b = $('sn-body').value;
+            if (!t || !b.trim()) { toast('Le titre et le contenu sont requis.'); return; }
+            const s = cleanSnip({ ...(snips.find(x => x.id === snipEdit) || {}), title: t, body: b });
+            const i = snips.findIndex(x => x.id === s.id); if (i >= 0) snips[i] = s; else snips.push(s);
+            saveList(SKEY, snips); resetSnipForm(); renderSnips(); toast('Extrait enregistré');
+        }
+        function editSnip(id) { const s = snips.find(x => x.id === id); if (!s) return; snipEdit = id; $('sn-title').value = s.title; $('sn-body').value = s.body; $('sn-save').textContent = 'Enregistrer'; $('sn-cancel').style.display = ''; $('sn-title').focus(); }
+        function copySnip(id) { const s = snips.find(x => x.id === id); if (s) copyText(s.body); }
+        function deleteSnip(id) {
+            const i = snips.findIndex(x => x.id === id); if (i < 0) return;
+            const [s] = snips.splice(i, 1); if (snipEdit === id) resetSnipForm();
+            saveList(SKEY, snips); renderSnips();
+            toast('Extrait supprimé', 'Annuler', () => { snips.splice(i, 0, s); saveList(SKEY, snips); renderSnips(); });
+        }
+        function renderSnips() {
+            const q = $('sn-search').value.trim().toLowerCase();
+            const list = snips.filter(s => !q || (s.title + ' ' + s.body).toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }));
+            $('snip-list').innerHTML = list.length ? list.map(s => `<div class="snip"><div class="snip-head"><b>${escapeHtml(s.title)}</b><div class="row-gap"><button class="btn btn-sm" onclick="copySnip(${s.id})">${IC('copy')}Copier</button><button class="btn btn-sm btn-icon" onclick="editSnip(${s.id})" aria-label="Modifier">${IC('edit')}</button><button class="btn btn-sm btn-icon" onclick="deleteSnip(${s.id})" aria-label="Supprimer">${IC('trash')}</button></div></div><pre class="snip-body">${escapeHtml(s.body)}</pre></div>`).join('') : `<p class="empty">${q ? 'Aucun extrait trouvé.' : 'Aucun extrait pour le moment.'}</p>`;
+        }
+
+        /* ---------- Accueil personnalisable ---------- */
+        const HKEY = 'osint-home-v1';
+        const HB = [['welcome', 'Salutation et date'], ['actions', 'Actions rapides'], ['stats', 'Statistiques'], ['quick', 'Accès rapide (favoris)'], ['cats', 'Catégories'], ['tasks', 'Tâches à faire'], ['notes', 'Notes récentes'], ['recent', 'Derniers ajouts']];
+        const HOME_DEF = { title: 'OSINT & CSINT Workspace', subtitle: "Investigation, réseaux sociaux et centralisation d'indices", name: '', start: 'all', blocks: { welcome: true, actions: true, stats: true, quick: true, cats: true, tasks: true, notes: true, recent: false } };
+        const normHome = d => {
+            const b = {}; HB.forEach(([k]) => { b[k] = d.blocks && d.blocks[k] !== undefined ? !!d.blocks[k] : (d[k] !== undefined ? d[k] !== false : HOME_DEF.blocks[k]); });
+            return { title: String(d.title == null ? HOME_DEF.title : d.title).slice(0, 80), subtitle: String(d.subtitle == null ? HOME_DEF.subtitle : d.subtitle).slice(0, 160), name: String(d.name || '').slice(0, 40), start: String(d.start || 'all'), blocks: b };
+        };
+        let home = normHome({});
+        function loadHome() { try { const d = JSON.parse(localStorage.getItem(HKEY) || 'null'); if (d && typeof d === 'object') home = normHome(d); } catch (e) {} }
+        function applyHome() { const t = home.title.trim() || HOME_DEF.title; $('app-title').textContent = t; $('app-subtitle').textContent = home.subtitle; document.title = t; }
+        function openHome() {
+            $('hs-title').value = home.title; $('hs-subtitle').value = home.subtitle; $('hs-name').value = home.name;
+            $('hs-start').innerHTML = [['all', 'Tous les éléments'], ['fav', 'Favoris'], ...folders.map(f => [f.name, f.name])].map(([k, l]) => `<option value="${escapeHtml(k)}">${escapeHtml(l)}</option>`).join('');
+            $('hs-start').value = home.start;
+            $('hs-blocks').innerHTML = HB.map(([k, l]) => `<label class="check"><input type="checkbox" id="hb-${k}"${home.blocks[k] ? ' checked' : ''}> ${l}</label>`).join('');
+            $('home-modal').classList.add('open');
+        }
+        function closeHome() { $('home-modal').classList.remove('open'); }
+        function persistHome() { try { localStorage.setItem(HKEY, JSON.stringify(home)); } catch (e) { toast('Enregistrement impossible : stockage local indisponible'); } applyHome(); renderCards(); }
+        function saveHome() {
+            const blocks = {}; HB.forEach(([k]) => blocks[k] = $('hb-' + k).checked);
+            home = normHome({ title: $('hs-title').value.trim(), subtitle: $('hs-subtitle').value.trim(), name: $('hs-name').value.trim(), start: $('hs-start').value, blocks });
+            closeHome(); persistHome(); toast('Accueil mis à jour');
+        }
+        function resetHome() { home = normHome({}); closeHome(); persistHome(); toast('Accueil réinitialisé'); }
+        function quickNote() {
+            $('notes-search').value = ''; newNote(); openOverlay('notes-modal'); setTimeout(() => $('note-title').focus(), 30);
+        }
+        function openNoteById(id) { openNotes(); selectNote(id, true); }
+        function quickTile(i) {
+            const url = safeUrl(i.url), ck = toKey(i.customIcon);
+            const inner = `${ck ? iconOf(ck, 'link') : `<span class="qinit">${escapeHtml((i.title || '?').trim().charAt(0).toUpperCase())}</span>`}<span>${escapeHtml(i.title)}</span>`;
+            if (i.isContactTool) return `<button class="qtile" onclick="openContacts()">${inner}</button>`;
+            if (i.toolId && TOOLS[i.toolId]) return `<button class="qtile" onclick="openTool('${String(i.toolId).replace(/[^\w-]/g, '')}')">${inner}</button>`;
+            return url !== '#' ? `<a class="qtile" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<span class="qtile">${inner}</span>`;
+        }
+        function renderHome() {
+            const p = $('home-panel'), B = home.blocks, on = activeFolder === 'all' && !searchQuery && Object.values(B).some(Boolean);
+            p.style.display = on ? '' : 'none'; if (!on) return;
+            const widget = (title, link, body, cls = '') => `<section class="widget panel ${cls}"><div class="widget-head"><h3>${title}</h3>${link || ''}</div>${body}</section>`;
+            const more = (label, fn) => `<button class="wlink" onclick="${fn}">${label}</button>`;
+            let html = '';
+            if (B.welcome || B.actions) {
+                const d = new Date(), hr = d.getHours(), g = hr < 5 || hr >= 18 ? 'Bonsoir' : hr < 12 ? 'Bonjour' : 'Bon après-midi';
+                const act = [['Site', 'openAddModal()', 'plus'], ['Note', 'quickNote()', 'note'], ['Contact', 'openContacts(); editContact()', 'user'], ['Tâche', 'openTasks()', 'check'], ['Catégorie', "openFolderModal('add')", 'folder']];
+                html += `<div class="hero panel">${B.welcome ? `<div class="welcome"><h2>${g}${home.name ? ', ' + escapeHtml(home.name) : ''}</h2><p>${escapeHtml(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div>` : ''}${B.actions ? `<div class="hero-actions">${act.map(([l, fn, i]) => `<button class="btn btn-sm" onclick="${fn}">${IC(i)}${l}</button>`).join('')}</div>` : ''}</div>`;
+            }
+            if (B.stats) {
+                const s = (n, l, a) => a ? `<button class="stat" onclick="${a}"><b>${n}</b><span>${l}</span></button>` : `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+                html += `<div class="stats">${s(linksData.length, 'Éléments')}${s(linksData.filter(l => l.favorite).length, 'Favoris', "selectFolder('fav')")}${s(tasks.filter(t => !t.done).length, 'Tâches à faire', 'openTasks(false)')}${s(notes.length, 'Notes', 'openNotes()')}${s(contacts.length, 'Contacts', 'openContacts()')}${s(events.length, 'Événements', 'openTimeline()')}</div>`;
+            }
+            const W = [];
+            if (B.quick) {
+                const fav = linksData.filter(l => l.favorite).slice(0, 8);
+                W.push(widget('Accès rapide', '', fav.length ? `<div class="quick">${fav.map(quickTile).join('')}</div>` : '<p class="muted-sm">Marquez des éléments avec l’étoile pour les retrouver ici.</p>', 'wide'));
+            }
+            if (B.cats) {
+                W.push(widget('Catégories', '', `<div class="cat-grid">${folders.map(f => `<button class="cat-tile" onclick="selectFolder(this.dataset.f)" data-f="${escapeHtml(f.name)}"><span class="cat-ico">${folderIcon(f.icon)}</span><span class="cat-name">${escapeHtml(f.name)}</span><small>${linksData.filter(l => l.category === f.name).length}</small></button>`).join('')}<button class="cat-tile cat-add" onclick="openFolderModal('add')">${IC('plus')}<span class="cat-name">Nouvelle catégorie</span></button></div>`, 'wide'));
+            }
+            if (B.tasks) {
+                const open = tasks.filter(t => !t.done).sort(taskSort).slice(0, 5), today = todayStr();
+                W.push(widget('Tâches à faire', more('Tout voir', 'openTasks(false)'), open.length ? open.map(t => `<label class="wrow task-mini"><input type="checkbox" onchange="toggleTask(${t.id})"><span class="wr-t">${escapeHtml(t.text)}</span>${t.due ? `<span class="due${!t.done && t.due < today ? ' late' : ''}">${frDate(t.due)}</span>` : ''}</label>`).join('') : `<p class="muted-sm">Aucune tâche en cours.</p>${more('Ajouter une tâche', 'openTasks()')}`));
+            }
+            if (B.notes) {
+                const last = [...notes].sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated)).slice(0, 3);
+                W.push(widget('Notes récentes', more('Tout voir', 'openNotes()'), last.length ? last.map(n => `<button class="wrow" onclick="openNoteById(${n.id})"><span class="wr-t">${escapeHtml(n.title || 'Sans titre')}</span><span class="wr-s">${escapeHtml(n.body.replace(/\s+/g, ' ').slice(0, 80) || 'Note vide')}</span></button>`).join('') : `<p class="muted-sm">Aucune note.</p>${more('Créer une note', 'quickNote()')}`));
+            }
+            if (B.recent) {
+                const rec = linksData.filter(l => !l.toolId && !l.isContactTool).sort((a, b) => b.id - a.id).slice(0, 5);
+                W.push(widget('Derniers ajouts', '', rec.length ? rec.map(l => { const u = safeUrl(l.url); return `<${u !== '#' ? `a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer"` : 'div'} class="wrow"><span class="wr-t">${escapeHtml(l.title)}</span><span class="wr-s">${escapeHtml(l.category)}${l.domain ? ' · ' + escapeHtml(l.domain) : ''}</span></${u !== '#' ? 'a' : 'div'}>`; }).join('') : '<p class="muted-sm">Aucun élément.</p>'));
+            }
+            if (W.length) html += `<div class="home-grid">${W.join('')}</div>`;
+            p.innerHTML = html;
+        }
+        const _rc = renderCards; renderCards = function () { _rc(); renderHome(); };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            tasks = readList(TKEY).map(cleanTask); events = readList(TLKEY).map(cleanEvent); snips = readList(SKEY).map(cleanSnip);
+            resetTlForm();
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeTasks(); closeTimeline(); closeSnips(); } });
+            updateCounts(); animateNext = true; renderFolders(); renderCards();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            $('folder-icons').addEventListener('click', e => {
+                const b = e.target.closest('[data-k]'); if (!b) return;
+                fmIcon = b.dataset.k; renderFolderIcons();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key !== 'Escape') return;
+                if (_cres) answerConfirm(false);
+                closeFolderModal(); closeDelCat(); closeHome();
+            });
+            loadHome(); applyHome();
+            if (home.start === 'fav' || folders.some(f => f.name === home.start)) activeFolder = home.start;
+            animateNext = true; renderFolders(); renderCards();
+        });
+    </script>
+</body>
+</html>
