@@ -38,3 +38,6 @@ Le but est d’avoir une plateforme personnelle pour tester des modules et progr
 Le site est hébergé via GitHub Pages.  
 Il est accessible dans Releases avec le lien et le fichier HTML.
 La bêta de la prochaine MAJ est toujours dispo
+
+##  À venir pour la grosse MAJ 3.0
+Nouvelle interface modern
