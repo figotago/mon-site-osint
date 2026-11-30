@@ -18,7 +18,6 @@ La date de sortie de la prochaine Mise A Jour entre 29 novembre et 6 décembre
 - Correction de bug
 - Amélioration d'interface pour mobile
 - Ajout de nouveau site et mise a jour des liens
-- Importation et exportation des données
   
 ## 🎯 Objectif du projet
 Je suis élève en première Bac Pro CIEL, et ce site me sert à pratiquer l’OSINT de manière légale et éducative.  
