@@ -42,3 +42,6 @@ La bêta de la prochaine MAJ est toujours dispo
 
 ##  À venir pour la grosse MAJ 3.0
 Nouvelle interface modern
+Sytème de note 
+Appli iphone
+
