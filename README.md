@@ -41,9 +41,9 @@ Il est accessible dans Releases avec le lien et le fichier HTML.
 La bêta de la prochaine MAJ est toujours dispo
 
 ##  À venir pour la grosse MAJ 3.0
-Nouvelle interface moderne
-Sytème de note mobile
-Application iphone
-Application apple watch
+-Nouvelle interface moderne
+-Sytème de note mobile
+-Application iphone
+-Application apple watch
 
 
